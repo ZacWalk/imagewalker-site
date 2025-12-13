@@ -1,0 +1,35 @@
+/* Diff.css - Supplementary styles for ImageWalker site */
+/* Note: Main styles are in iw.css */
+
+/* Additional utility classes if needed */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Focus styles for accessibility */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent, #6366f1);
+    outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    
+    #content {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
