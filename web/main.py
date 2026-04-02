@@ -3,6 +3,24 @@ import os
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
+_IS_PROD = os.getenv("GAE_ENV", "").startswith("standard")
+
+
+@app.after_request
+def _security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "geolocation=(), microphone=(), camera=(), payment=()",
+    )
+    if _IS_PROD:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
+    return response
+
 
 @app.route("/")
 def index():
@@ -31,7 +49,6 @@ def serve_static(filename):
 
 
 if __name__ == "__main__":
-    if os.getenv("GAE_ENV", "").startswith("standard"):
-        app.run()  # production
-    else:
-        app.run(port=8081, host="localhost", debug=True)  # localhost
+    # Local dev only. In production App Engine serves `app` via gunicorn
+    # (see app.yaml) and never executes this block.
+    app.run(port=8081, host="localhost", debug=True)
