@@ -61,7 +61,6 @@ a:hover {
 
 /* Layout */
 #main {
-    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -266,3 +265,20 @@ a:hover {
 .mt-2 { margin-top: 1rem; }
 .mb-1 { margin-bottom: 0.5rem; }
 .mb-2 { margin-bottom: 1rem; }
+
+.site-footer {
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}

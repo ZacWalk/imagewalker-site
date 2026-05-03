@@ -7,7 +7,7 @@
 
 param(
     [Parameter(Position=0)]
-    [ValidateSet("deploy", "run", "help")]
+    [ValidateSet("deploy", "run", "format", "help")]
     [string]$Command = "help",
     
     # Deploy options
@@ -27,9 +27,11 @@ function Show-Help {
     Write-Host "Usage: .\dd.ps1 <command> [options]" -ForegroundColor Yellow
     Write-Host ""
     Write-Host "Commands:" -ForegroundColor Green
-    Write-Host "  run     - Run the local development server and open in browser"
-    Write-Host "  deploy  - Deploy to Google App Engine"
-    Write-Host "  help    - Show this help message"
+    Write-Host "  run            - Run the local development server and open in browser"
+    Write-Host "  deploy         - Deploy to Google App Engine"
+    Write-Host "  format         - Format all Python files with Black"
+    Write-Host "  format --check - Check formatting without changes"
+    Write-Host "  help           - Show this help message"
     Write-Host ""
     Write-Host "Deploy Options:" -ForegroundColor Green
     Write-Host "  -Project <name>   - GCP project ID (default: imagewalker-site)"
@@ -51,6 +53,33 @@ function Get-VenvPath {
         return Join-Path $ScriptRoot "venv"
     }
     return $null
+}
+
+function Get-VenvPython {
+    $venvPath = Get-VenvPath
+    if ($venvPath) {
+        return Join-Path $venvPath "Scripts\python.exe"
+    }
+    return "python"
+}
+
+function Invoke-Format {
+    $VenvPython = Get-VenvPython
+    
+    # Check if black is installed, install if not
+    & $VenvPython -m black --version 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Black not found. Installing..." -ForegroundColor Yellow
+        & $VenvPython -m pip install black
+    }
+    
+    if ($Args -contains "--check") {
+        Write-Host "Checking Python formatting..." -ForegroundColor Cyan
+        & $VenvPython -m black --check web/
+    } else {
+        Write-Host "Formatting Python files..." -ForegroundColor Cyan
+        & $VenvPython -m black web/
+    }
 }
 
 function Invoke-Deploy {
@@ -163,6 +192,7 @@ function Invoke-Run {
 switch ($Command) {
     "deploy" { Invoke-Deploy }
     "run"    { Invoke-Run }
+    "format" { Invoke-Format }
     "help"   { Show-Help }
     default  { Show-Help }
 }
