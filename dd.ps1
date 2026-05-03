@@ -9,12 +9,17 @@ param(
     [Parameter(Position=0)]
     [ValidateSet("deploy", "run", "format", "help")]
     [string]$Command = "help",
-    
+
     # Deploy options
-    [string]$Project = "imagewalker-site",
     [switch]$NoPromote,
     [string]$Version = ""
 )
+
+# Hard-pinned: this repo is the imagewalker-site project. Never deploy
+# anywhere else, even if `gcloud config set project ...` points at
+# another project on this machine. Intentionally not exposed as a
+# parameter so a stray `-Project foo` cannot ship to the wrong project.
+$TARGET_PROJECT = "imagewalker-site"
 
 $ErrorActionPreference = "Stop"
 $ScriptRoot = $PSScriptRoot
@@ -34,14 +39,14 @@ function Show-Help {
     Write-Host "  help           - Show this help message"
     Write-Host ""
     Write-Host "Deploy Options:" -ForegroundColor Green
-    Write-Host "  -Project <name>   - GCP project ID (default: imagewalker-site)"
+    Write-Host "  (deploy target is hard-pinned to project '$TARGET_PROJECT')"
     Write-Host "  -NoPromote        - Don't promote the new version"
     Write-Host "  -Version <ver>    - Specific version name"
     Write-Host ""
     Write-Host "Examples:" -ForegroundColor Green
     Write-Host "  .\dd.ps1 run"
     Write-Host "  .\dd.ps1 deploy"
-    Write-Host "  .\dd.ps1 deploy -Project myproject -Version v2"
+    Write-Host "  .\dd.ps1 deploy -Version v2"
     Write-Host ""
 }
 
@@ -99,18 +104,35 @@ function Invoke-Deploy {
             exit 1
         }
 
-        Write-Host "Project: $Project" -ForegroundColor Yellow
+        # Verify the target project actually exists and is accessible to the
+        # active gcloud account. Without this check, `gcloud app deploy
+        # --project=...` will fail with a confusing error and the operator
+        # may not notice the deploy never happened.
+        $describe = gcloud projects describe $TARGET_PROJECT --format="value(projectId)" 2>&1
+        if ($LASTEXITCODE -ne 0 -or $describe -ne $TARGET_PROJECT) {
+            Write-Host "[FAIL] Target project '$TARGET_PROJECT' is not accessible to the active gcloud account." -ForegroundColor Red
+            Write-Host "       gcloud said: $describe" -ForegroundColor DarkGray
+            Write-Host "       Run 'gcloud auth login' and ensure you have access to the $TARGET_PROJECT project." -ForegroundColor Yellow
+            exit 1
+        }
+
+        $current = (gcloud config get-value project 2>$null).Trim()
+        if ($current -ne $TARGET_PROJECT) {
+            Write-Host "Note: gcloud active project is '$current'; this deploy will use '--project=$TARGET_PROJECT' regardless." -ForegroundColor Yellow
+        }
+
+        Write-Host "Project: $TARGET_PROJECT" -ForegroundColor Yellow
         Write-Host "Directory: $webDir" -ForegroundColor Yellow
         Write-Host ""
 
         # Build deploy command
-        $deployArgs = @("app", "deploy", "app.yaml", "--project", $Project, "--quiet")
-        
+        $deployArgs = @("app", "deploy", "app.yaml", "--project", $TARGET_PROJECT, "--quiet")
+
         if ($Version) {
             $deployArgs += "--version"
             $deployArgs += $Version
         }
-        
+
         if ($NoPromote) {
             $deployArgs += "--no-promote"
         }
@@ -126,7 +148,7 @@ function Invoke-Deploy {
             Write-Host "  Deployment successful!" -ForegroundColor Green
             Write-Host "========================================" -ForegroundColor Green
             Write-Host ""
-            Write-Host "View at: https://$Project.appspot.com" -ForegroundColor Cyan
+            Write-Host "View at: https://$TARGET_PROJECT.appspot.com" -ForegroundColor Cyan
         } else {
             Write-Host ""
             Write-Host "Deployment failed with exit code: $LASTEXITCODE" -ForegroundColor Red
