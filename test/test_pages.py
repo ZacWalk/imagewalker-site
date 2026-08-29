@@ -1,10 +1,13 @@
 import hashlib
 from html import unescape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import struct
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 
@@ -29,7 +32,8 @@ class PageTests(unittest.TestCase):
         cls.client = app.test_client()
         assert app.static_folder is not None
         cls.static = Path(app.static_folder)
-        cls.response = cls.client.get("/")
+        with patch("web.main._COLLECTION_MANIFEST", cls.static / "not-staged.json"):
+            cls.response = cls.client.get("/")
         cls.page = PageParser()
         cls.page.feed(cls.response.get_data(as_text=True))
 
@@ -43,8 +47,8 @@ class PageTests(unittest.TestCase):
             ("a", {"class": "skip-link", "href": "#main"}), self.page.elements
         )
 
-    def test_title_identifies_the_archived_downloads(self) -> None:
-        expected = "Archived Windows Photo Software Downloads | ImageWalker"
+    def test_title_identifies_the_collection(self) -> None:
+        expected = "ImageWalker Collection | Windows Photo Software"
         found = re.search(
             r"<title>(.*?)</title>", self.response.get_data(as_text=True), re.S
         )
@@ -60,20 +64,22 @@ class PageTests(unittest.TestCase):
                 ]
                 self.assertEqual(titles, [expected])
 
-    def test_about_and_archive_are_inside_main(self) -> None:
+    def test_about_and_versions_are_inside_main(self) -> None:
         elements = self.page.elements
         end_main = elements.index(("/main", {}))
         about = next(
             index for index, (_, attrs) in enumerate(elements)
             if attrs.get("id") == "about"
         )
-        self.assertLess(about, end_main)
-        version_cards = [
+        end_about = elements.index(("/section", {}), about)
+        self.assertLess(end_about, end_main)
+        version_rows = [
             index for index, (_, attrs) in enumerate(elements)
-            if attrs.get("class") == "version-card"
+            if attrs.get("class") == "version-row"
         ]
-        self.assertEqual(len(version_cards), 3)
-        self.assertTrue(all(index < about for index in version_cards))
+        self.assertEqual(len(version_rows), 5)
+        self.assertTrue(all(about < index < end_about for index in version_rows))
+        self.assertIn("downloaded more than two million times", self.response.get_data(as_text=True))
         for path in ("/about", "/about.html"):
             with self.subTest(path=path), self.client.get(path) as response:
                 self.assertEqual(response.status_code, 301)
@@ -84,7 +90,7 @@ class PageTests(unittest.TestCase):
             attrs for tag, attrs in self.page.elements
             if tag == "img" and str(attrs.get("src")).endswith(".png")
         ]
-        self.assertEqual(len(images), 5)
+        self.assertEqual(len(images), 7)
         for image in images:
             with self.subTest(src=image["src"]):
                 self.assertTrue(image.get("alt"))
@@ -92,6 +98,27 @@ class PageTests(unittest.TestCase):
                 width, height = struct.unpack(">II", source.read_bytes()[16:24])
                 self.assertEqual(int(image.get("width") or 0), width)
                 self.assertEqual(int(image.get("height") or 0), height)
+
+    def test_screenshot_links_open_larger_images_without_download_attributes(self) -> None:
+        links = [
+            attrs for tag, attrs in self.page.elements
+            if tag == "a" and str(attrs.get("href")).startswith("/static/screenshots/")
+        ]
+        self.assertEqual(
+            [attrs["href"] for attrs in links],
+            [f"/static/screenshots/imagewalker-{version}.png" for version in ("3.0", "2.3", "2.2", "2.0", "1.0")],
+        )
+        self.assertTrue(all("download" not in attrs for attrs in links))
+
+    def test_version_rows_show_release_years_and_theme_songs(self) -> None:
+        years = [attrs["datetime"] for tag, attrs in self.page.elements if tag == "time"]
+        songs = [
+            str(attrs.get("href")).split("v=", 1)[1]
+            for tag, attrs in self.page.elements
+            if tag == "a" and str(attrs.get("href")).startswith("https://www.youtube.com/watch?v=")
+        ]
+        self.assertEqual(years, ["2026", "2006", "2003", "2001", "1998"])
+        self.assertEqual(songs, ["u2ah9tWTkmk", "-N4jf6rtyuw", "WpYeekQkAdc", "75fyFAh29XY", "TLGWQfK-6DY"])
 
     def test_my_sites_has_four_cards_and_diffractor_has_only_the_banner(self) -> None:
         links = [attrs for tag, attrs in self.page.elements if tag == "a"]
@@ -103,7 +130,7 @@ class PageTests(unittest.TestCase):
             "https://oldthinkpad.com/",
         ])
         self.assertEqual(
-            [attrs.get("id") for attrs in links if attrs.get("href") == "https://www.diffractor.com/"],
+            [attrs.get("id") for attrs in links if attrs.get("href") == "https://diffractor.com/"],
             ["biglink"],
         )
 
@@ -144,22 +171,38 @@ class PageTests(unittest.TestCase):
         ]
         self.assertEqual(parse_qs(urlsplit(stylesheet).query).get("v"), [expected])
 
-    def test_archive_downloads_remain_available_without_reading_installers(
-        self,
-    ) -> None:
-        paths = [
-            attrs["href"] for tag, attrs in self.page.elements
-            if tag == "a" and "download" in attrs
-        ]
-        self.assertEqual(paths, [
-            f"/static/ImageWalkerSetup{version}.exe" for version in ("231", "220", "201")
+    def test_retired_downloads_and_screenshots_are_not_served(self) -> None:
+        self.assertFalse(any(tag == "a" and "download" in attrs for tag, attrs in self.page.elements))
+        for version in ("231", "220", "201"):
+            for prefix in ("/", "/static/"):
+                with self.client.head(f"{prefix}ImageWalkerSetup{version}.exe") as response:
+                    self.assertEqual(response.status_code, 404)
+        for name in ("v231.png", "v221.png", "v201.png"):
+            with self.client.head(f"/static/{name}") as response:
+                self.assertEqual(response.status_code, 404)
+
+    def test_collection_downloads_lead_when_a_release_is_staged(self) -> None:
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder) / "imagewalker-release.json"
+            manifest.write_text(json.dumps({"version": "3.0.0.9"}), encoding="utf-8")
+            with patch("web.main._COLLECTION_MANIFEST", manifest):
+                response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        page = PageParser()
+        page.feed(response.get_data(as_text=True))
+        self.assertIn(("a", {"href": "#collection-heading"}), page.elements)
+        links = [attrs["href"] for tag, attrs in page.elements if tag == "a" and "download" in attrs]
+        self.assertEqual(links, [
+            "/static/collection/3.0.0.9/imagewalker-setup.exe",
+            "/static/collection/3.0.0.9/imagewalker-portable.zip",
         ])
-        for path in paths:
-            with self.subTest(path=path):
-                with self.client.head(path) as response:
-                    self.assertEqual(response.status_code, 200)
-                    self.assertGreater(response.content_length, 0)
-                    self.assertEqual(response.get_data(), b"")
+        self.assertIn(("a", {"href": "https://github.com/ZacWalk/imagewalker"}), page.elements)
+
+    def test_support_points_to_github_issues(self) -> None:
+        self.assertIn(
+            ("a", {"href": "https://github.com/ZacWalk/imagewalker/issues"}),
+            self.page.elements,
+        )
 
     def test_canonical_redirects_preserve_paths_and_queries(self) -> None:
         response = self.client.get(

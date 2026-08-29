@@ -5,8 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Archived Windows Photo Software Downloads | ImageWalker</title>
-    <meta name="description" content="Download archived ImageWalker photo software for Windows. ImageWalker is now Diffractor; find the current app and older installers here.">
+    <title>ImageWalker Collection | Windows Photo Software</title>
+    <meta name="description" content="Explore five editions of ImageWalker, the Windows photo browser, from its first thumbnail view in 1998 to photo editing and video playback in 3.0.">
     <meta name="author" content="Zac Walker">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://imagewalker.com/">
@@ -14,15 +14,15 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ImageWalker">
-    <meta property="og:title" content="Archived Windows Photo Software Downloads | ImageWalker">
-    <meta property="og:description" content="ImageWalker is a lightweight Windows desktop photo manager. Now Diffractor — faster, with video support. Older ImageWalker versions are archived here.">
+    <meta property="og:title" content="ImageWalker Collection | Windows Photo Software">
+    <meta property="og:description" content="Five versions of ImageWalker, the Windows photo browser and viewer, in one collection.">
     <meta property="og:url" content="https://imagewalker.com/">
     <meta property="og:image" content="https://imagewalker.com/static/title.png">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Archived Windows Photo Software Downloads | ImageWalker">
-    <meta name="twitter:description" content="ImageWalker is a lightweight Windows desktop photo manager. Now Diffractor — faster, with video support. Older ImageWalker versions are archived here.">
+    <meta name="twitter:title" content="ImageWalker Collection | Windows Photo Software">
+    <meta name="twitter:description" content="Five versions of ImageWalker, the Windows photo browser and viewer, in one collection.">
     <meta name="twitter:image" content="https://imagewalker.com/static/title.png">
 
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -47,6 +47,7 @@
       "url": "https://imagewalker.com/",
       "author": {
         "@type": "Person",
+        "@id": "https://zacwalk.com/#zac",
         "name": "Zac Walker",
         "url": "https://zacwalk.com/"
       }
@@ -61,7 +62,7 @@
                 <h1><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></h1>
                 {% call site_menu.navigation() %}
                 <nav aria-label="On this page">
-                    <a href="#archive-heading">Downloads</a>
+                    {% if collection %}<a href="#collection-heading">Downloads</a>{% endif %}
                     <a href="#about">About</a>
                 </nav>
                 {% endcall %}
@@ -70,41 +71,65 @@
             <section class="successor" aria-labelledby="successor-heading">
                 <img src="/static/bulb.png" alt="Diffractor lamp" width="128" height="128">
                 <div>
-                    <h2 id="successor-heading">ImageWalker is now Diffractor</h2>
-                    <p>Diffractor is the current Windows app for photos and video.
+                    <h2 id="successor-heading">Looking for Diffractor?</h2>
+                    <p>Diffractor is ImageWalker&rsquo;s successor for managing photos and videos on Windows.
                         Your ImageWalker registration carries over as a Diffractor sponsorship.</p>
                 </div>
-                <a href="https://www.diffractor.com/" id="biglink">Visit Diffractor <span aria-hidden="true">&rarr;</span></a>
+                <a href="https://diffractor.com/" id="biglink">Visit Diffractor <span aria-hidden="true">&rarr;</span></a>
             </section>
 
-            <section class="archive-section" aria-labelledby="archive-heading">
-                <header data-reading="head">
-                <h2 id="archive-heading">Archived ImageWalker downloads</h2>
-                <p>The original Windows installers, newest first.</p>
+            {% if collection %}
+            <section class="collection-section" aria-labelledby="collection-heading">
+                <h2 id="collection-heading">Download the ImageWalker Collection</h2>
+                <p>All five editions run on Windows 10 and 11 on Intel and AMD PCs. Choose the installer or the portable ZIP.</p>
+                {% set folder = 'collection/' ~ collection.version ~ '/' %}
+                <div class="collection-links">
+                    <a class="collection-setup" href="{{ url_for('static', filename=folder ~ 'imagewalker-setup.exe') }}" download>Download setup (.exe)</a>
+                    <a href="{{ url_for('static', filename=folder ~ 'imagewalker-portable.zip') }}" download>Download portable ZIP</a>
+                    <a href="https://github.com/ZacWalk/imagewalker">Source code</a>
+                </div>
+                <p>The installer selects the 32-bit or 64-bit build and adds a Start menu shortcut for each edition.
+                    The portable ZIP includes both builds; extract it to a writable folder.</p>
+            </section>
+            {% endif %}
+
+            <section id="about" class="about-section" aria-labelledby="about-heading">
+                <header>
+                    <h2 id="about-heading">About ImageWalker</h2>
+                    <p><a href="https://zacwalk.com/" rel="author">Zac Walker</a> wrote ImageWalker to browse photos on Windows. In the early 2000s it was downloaded more than two million times.</p>
+                    <p>For help or to report a bug, visit the <a href="https://github.com/ZacWalk/imagewalker/issues">ImageWalker issue tracker</a>.</p>
                 </header>
-                <ol class="versions-grid" data-reading="grid">
-                    {% for version, year, image, height, song, artist in [
-                        ('2.31', '2006', 'v231.png', 141, 'Crazy', 'Gnarls Barkley'),
-                        ('2.20', '2003', 'v221.png', 152, 'Where Is the Love?', 'The Black Eyed Peas'),
-                        ('2.01', '2001', 'v201.png', 152, "It Wasn't Me", 'Shaggy')
+                <h3 id="screenshots-heading">Versions</h3>
+                <ol class="version-list">
+                    {% for version, year, width, height, subject, song, artist, video, description in [
+                        ('3.0', '2026', 1298, 847, 'blue boats', 'Ordinary', 'Alex Warren', 'u2ah9tWTkmk',
+                         'Plays video and audio, edits photos, converts files, renames them in batches and synchronizes folders.'),
+                        ('2.3', '2006', 1536, 803, 'a cocktail splashing against a red backdrop', 'Crazy', 'Gnarls Barkley', '-N4jf6rtyuw',
+                         'Introduced a dark interface, image tagging and automatic photo rotation using EXIF orientation.'),
+                        ('2.2', '2003', 1536, 803, 'blue boats', 'Where Is the Love?', 'The Black Eyed Peas', 'WpYeekQkAdc',
+                         'Added a vertical mode bar, a Favourites pane and a dedicated Print mode for page layouts and contact sheets.'),
+                        ('2.0', '2001', 1536, 803, 'an orange slice in water', "It Wasn't Me", 'Shaggy', '75fyFAh29XY',
+                         'Added image descriptions and print preview to the thumbnail browser.'),
+                        ('1.0', '1998', 1536, 803, 'an orange slice in water', "It's Like That", 'Run-DMC vs. Jason Nevins', 'TLGWQfK-6DY',
+                         'A read-only thumbnail browser and viewer with zoom, panning and collages for selected photos.')
                     ] %}
-                    <li class="version-card" data-reading="panel">
-                        <img src="/static/{{ image }}" alt="ImageWalker {{ version }} photo browser" width="250" height="{{ height }}">
+                    {% set preview = url_for('static', filename='screenshots/imagewalker-' ~ version ~ '.png') %}
+                    <li class="version-row" data-reading="panel">
+                        <a href="{{ preview }}">
+                            <img src="{{ preview }}" alt="ImageWalker {{ version }} previewing {{ subject }}"
+                                 width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
+                        </a>
                         <div class="version-info">
-                            <h3>Version {{ version }}</h3>
-                            <span class="version-year">{{ year }}</span>
-                            <p class="version-song">On the radio: &ldquo;{{ song }}&rdquo; by {{ artist }}</p>
-                            <a href="/static/ImageWalkerSetup{{ version|replace('.', '') }}.exe" download>Download {{ version }} (.exe)</a>
+                            <h4>ImageWalker {{ version }}</h4>
+                            <p class="version-year">Released <time datetime="{{ year }}">{{ year }}</time></p>
+                            <p>{{ description }}</p>
+                            <p class="version-song">Theme song: <a href="https://www.youtube.com/watch?v={{ video }}">{{ song }}</a> by {{ artist }}</p>
                         </div>
                     </li>
                     {% endfor %}
                 </ol>
             </section>
 
-            <section id="about" class="about-section" aria-labelledby="about-heading">
-                <h2 id="about-heading">About ImageWalker</h2>
-                <p>ImageWalker was written by <a href="https://zacwalk.com/" rel="author">Zac Walker</a>. It was succeeded by Diffractor; this archive keeps the original downloads available.</p>
-            </section>
             <section id="my-sites" aria-labelledby="my-sites-heading">
                 <h2 id="my-sites-heading">My other sites</h2>
                 {% with site_to_replace = 'diffractor' %}
