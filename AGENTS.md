@@ -4,9 +4,10 @@ You are an expert software engineer who prioritizes **Theory Building** and **De
 
 ## Project Overview
 
-This is a legacy redirect site for **ImageWalker**, a Windows desktop photo management application. ImageWalker has been superseded by **Diffractor**. The site serves two purposes:
-1. Redirect users to [diffractor.com](http://diffractor.com)
-2. Provide downloads for archived older versions (2.01, 2.20, 2.31)
+This is the home of **ImageWalker**, a Windows desktop photo browser by Zac Walker, superseded by **Diffractor**. The site:
+1. Points visitors to [diffractor.com](https://diffractor.com)
+2. Offers ImageWalker 3.0 and the Legacy Collection (1.0, 2.0, 2.2 and 2.3) for download, from ImageWalker's GitHub releases
+3. Describes the five versions, with screenshots
 
 **Live URL:** imagewalker.com
 
@@ -21,25 +22,31 @@ This is a legacy redirect site for **ImageWalker**, a Windows desktop photo mana
 
 ```
 web/
-├── app.yaml           # GAE configuration
-├── main.py            # Flask application entry point
+├── app.yaml           # GAE configuration; routes the Collection's old download paths to the app
+├── main.py            # Flask application entry point and download redirects
+├── releases.json      # The GitHub releases the downloads link to, written by tools/sync-releases.ps1
 ├── requirements.txt   # Python dependencies (Flask, gunicorn)
-├── static/            # Static assets
-│   ├── iw.css         # Main stylesheet
-│   ├── diff.css       # Supplementary styles
-│   ├── *.png          # Images (title, version screenshots, icons)
-│   └── *.exe          # Archived installer downloads
+├── static/            # Stylesheets, images and version screenshots; no downloads
 └── templates/
     └── index.html     # Single-page Jinja2 template
+tools/
+└── sync-releases.ps1  # Writes web/releases.json from the latest published releases
 ```
+
+## Downloads
+
+- Setups and ZIPs live only in ImageWalker's GitHub releases; never add binaries under `web/`.
+- The page links each file as `/download/<name>`, which redirects to the release in `web/releases.json`.
+- `/static/collection/...`, the Collection's 3.0.0.x downloads, redirects to `/#downloads`.
+- The original 2.01, 2.20 and 2.31 installers stay retired; a test checks that they are not served.
 
 ## Design System
 
 The site uses CSS custom properties for theming:
-- `--accent` marks links; `--bg-primary` and `--bg-secondary` separate the page from the current-app notice.
+- `--accent` marks links; `--bg-primary` and `--bg-secondary` separate the page from the current-app notice and the Downloads section.
 - `--text-primary`, `--text-secondary` and `--text-muted` distinguish release titles, descriptions and dates.
 - Copper archive headings and dividers use the shared ImageWalker identity; links keep their blue.
-- Keep **Visit Diffractor** separate from the archive. Only the explicitly labelled `.exe` links download installers; clicking a screenshot does not.
+- Keep **Visit Diffractor** separate from the downloads. Only the labelled setup and ZIP links download; clicking a screenshot does not.
 
 ## Local Development
 
@@ -60,6 +67,7 @@ gcloud app deploy
 ## Key Files
 
 - [web/static/iw.css](web/static/iw.css) - Main styles with CSS variables and responsive design
-- [web/templates/index.html](web/templates/index.html) - Single page template with Diffractor redirect CTA and version archive
-- [web/main.py](web/main.py) - Flask routes with legacy static file serving
+- [web/templates/index.html](web/templates/index.html) - Single page template with the Diffractor notice, downloads and versions
+- [web/main.py](web/main.py) - Flask routes, download redirects and legacy static file serving
+- [tools/sync-releases.ps1](tools/sync-releases.ps1) - Links the site to newly published ImageWalker releases
 

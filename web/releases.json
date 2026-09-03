@@ -1,0 +1,61 @@
+{
+  "3.0": {
+    "schema": 1,
+    "product": "3.0",
+    "name": "ImageWalker 3.0",
+    "version": "3.0.0.8",
+    "tag": "v3.0.0.8",
+    "commit": "f96e1f27ba2f7ae6527b99460b8ac4c4ac6186e5",
+    "signed": true,
+    "editions": [
+      "3.0"
+    ],
+    "dependencies": {
+      "libdesktop": "9dc5619e4ec15cdfc052148fc254a77e372423d5",
+      "libfiles": "6503ef64070f4eaf175c4d5d0e5dabec56e302a2",
+      "lib64": "1b763ddd78c01e91461bd25f7c2930ad8c4024af",
+      "libopenmpt": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz",
+      "ffmpeg": "d35e13b9e05cc20f48373f88e399c8ef0c16fc61"
+    },
+    "files": {
+      "imagewalker-3.0-setup.exe": {
+        "bytes": 12546944,
+        "sha256": "779251f24c863a9508e8b74a0d7f891d4700311661f2c450af707322669328af"
+      },
+      "imagewalker-3.0-portable.zip": {
+        "bytes": 16311742,
+        "sha256": "81a3930d522fb459245823f2e6364adafda76086722a1662f777e2fe658fe35f"
+      }
+    }
+  },
+  "legacy": {
+    "schema": 1,
+    "product": "legacy",
+    "name": "ImageWalker Legacy Collection",
+    "version": "2026.12",
+    "tag": "legacy-2026.12",
+    "commit": "f96e1f27ba2f7ae6527b99460b8ac4c4ac6186e5",
+    "signed": true,
+    "editions": [
+      "1.0",
+      "2.0",
+      "2.2",
+      "2.3"
+    ],
+    "dependencies": {
+      "libdesktop": "9dc5619e4ec15cdfc052148fc254a77e372423d5",
+      "libfiles": "6503ef64070f4eaf175c4d5d0e5dabec56e302a2",
+      "hunspell": "1.7.6"
+    },
+    "files": {
+      "imagewalker-legacy-setup.exe": {
+        "bytes": 5884328,
+        "sha256": "8776cb20e766e454a364e96445d45218993c4e5a275e87b9d72f1da35b83f792"
+      },
+      "imagewalker-legacy-portable.zip": {
+        "bytes": 18041222,
+        "sha256": "529920aa982a67b1aaa60c07736670032f02d66c3e31f9e9cee6cb2e9a65e317"
+      }
+    }
+  }
+}

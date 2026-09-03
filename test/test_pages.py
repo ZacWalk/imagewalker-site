@@ -32,7 +32,7 @@ class PageTests(unittest.TestCase):
         cls.client = app.test_client()
         assert app.static_folder is not None
         cls.static = Path(app.static_folder)
-        with patch("web.main._COLLECTION_MANIFEST", cls.static / "not-staged.json"):
+        with patch("web.main._RELEASES", cls.static / "not-published.json"):
             cls.response = cls.client.get("/")
         cls.page = PageParser()
         cls.page.feed(cls.response.get_data(as_text=True))
@@ -181,22 +181,71 @@ class PageTests(unittest.TestCase):
             with self.client.head(f"/static/{name}") as response:
                 self.assertEqual(response.status_code, 404)
 
-    def test_collection_downloads_lead_when_a_release_is_staged(self) -> None:
+    def test_downloads_offer_both_products_through_stable_links(self) -> None:
+        releases = {
+            "3.0": {"version": "3.0.0.9", "tag": "v3.0.0.9", "files": {
+                "imagewalker-3.0-setup.exe": {"bytes": 12_340_000, "sha256": "0" * 64},
+                "imagewalker-3.0-portable.zip": {"bytes": 15_000_000, "sha256": "1" * 64},
+            }},
+            "legacy": {"version": "2026.12", "tag": "legacy-2026.12", "files": {
+                "imagewalker-legacy-setup.exe": {"bytes": 6_000_000, "sha256": "2" * 64},
+                "imagewalker-legacy-portable.zip": {"bytes": 17_450_000, "sha256": "3" * 64},
+            }},
+        }
         with TemporaryDirectory() as folder:
-            manifest = Path(folder) / "imagewalker-release.json"
-            manifest.write_text(json.dumps({"version": "3.0.0.9"}), encoding="utf-8")
-            with patch("web.main._COLLECTION_MANIFEST", manifest):
+            manifest = Path(folder) / "releases.json"
+            manifest.write_text(json.dumps(releases), encoding="utf-8")
+            with patch("web.main._RELEASES", manifest):
                 response = self.client.get("/")
+                redirect = self.client.get("/download/imagewalker-legacy-setup.exe")
+                retired = self.client.get("/download/imagewalker-setup.exe")
         self.assertEqual(response.status_code, 200)
         page = PageParser()
         page.feed(response.get_data(as_text=True))
-        self.assertIn(("a", {"href": "#collection-heading"}), page.elements)
+        self.assertIn(("a", {"href": "#downloads"}), page.elements)
         links = [attrs["href"] for tag, attrs in page.elements if tag == "a" and "download" in attrs]
         self.assertEqual(links, [
-            "/static/collection/3.0.0.9/imagewalker-setup.exe",
-            "/static/collection/3.0.0.9/imagewalker-portable.zip",
+            "/download/imagewalker-3.0-setup.exe",
+            "/download/imagewalker-3.0-portable.zip",
+            "/download/imagewalker-legacy-setup.exe",
+            "/download/imagewalker-legacy-portable.zip",
         ])
-        self.assertIn(("a", {"href": "https://github.com/ZacWalk/imagewalker"}), page.elements)
+        text = response.get_data(as_text=True)
+        self.assertIn("Version 3.0.0.9", text)
+        self.assertIn("(.exe, 12.3&nbsp;MB)", text)
+        rows = [attrs["href"] for tag, attrs in page.elements
+                if tag == "a" and str(attrs.get("href")).startswith("#download-")]
+        self.assertEqual(rows, ["#download-3-0"] + ["#download-legacy"] * 4)
+        self.assertEqual(redirect.status_code, 302)
+        self.assertEqual(
+            redirect.headers["Location"],
+            "https://github.com/ZacWalk/imagewalker/releases/download/legacy-2026.12/imagewalker-legacy-setup.exe",
+        )
+        self.assertEqual(retired.status_code, 404)
+
+    def test_collection_links_lead_to_the_downloads(self) -> None:
+        for path in (
+            "/static/collection/3.0.0.7/imagewalker-setup.exe",
+            "/static/collection/3.0.0.4/imagewalker-portable.zip",
+        ):
+            with self.subTest(path=path), self.client.get(path) as response:
+                self.assertEqual(response.status_code, 301)
+                self.assertEqual(response.headers["Location"], "/#downloads")
+        handlers = re.findall(r"^- url: (\S+)", (Path(app.root_path) / "app.yaml").read_text(encoding="utf-8"), re.M)
+        self.assertLess(handlers.index("/static/collection/.*"), handlers.index("/static"))
+
+    def test_published_releases_describe_both_products(self) -> None:
+        releases = json.loads((Path(app.root_path) / "releases.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(releases), ["3.0", "legacy"])
+        for key, release in releases.items():
+            with self.subTest(product=key):
+                self.assertEqual(release["product"], key)
+                self.assertTrue(release["signed"])
+                self.assertTrue(release["tag"].startswith("v3." if key == "3.0" else "legacy-"))
+                self.assertEqual(sorted(name.rsplit(".", 1)[1] for name in release["files"]), ["exe", "zip"])
+                for details in release["files"].values():
+                    self.assertGreater(details["bytes"], 0)
+                    self.assertRegex(details["sha256"], r"^[0-9a-f]{64}$")
 
     def test_support_points_to_github_issues(self) -> None:
         self.assertIn(

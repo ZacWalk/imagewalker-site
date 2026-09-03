@@ -15,14 +15,14 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ImageWalker">
     <meta property="og:title" content="ImageWalker Collection | Windows Photo Software">
-    <meta property="og:description" content="Five versions of ImageWalker, the Windows photo browser and viewer, in one collection.">
+    <meta property="og:description" content="Five versions of ImageWalker, the Windows photo browser and viewer: 3.0, and the Legacy Collection of 1.0 to 2.3.">
     <meta property="og:url" content="https://imagewalker.com/">
     <meta property="og:image" content="https://imagewalker.com/static/title.png">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="ImageWalker Collection | Windows Photo Software">
-    <meta name="twitter:description" content="Five versions of ImageWalker, the Windows photo browser and viewer, in one collection.">
+    <meta name="twitter:description" content="Five versions of ImageWalker, the Windows photo browser and viewer: 3.0, and the Legacy Collection of 1.0 to 2.3.">
     <meta name="twitter:image" content="https://imagewalker.com/static/title.png">
 
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -62,7 +62,7 @@
                 <h1><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></h1>
                 {% call site_menu.navigation() %}
                 <nav aria-label="On this page">
-                    {% if collection %}<a href="#collection-heading">Downloads</a>{% endif %}
+                    {% if downloads %}<a href="#downloads">Downloads</a>{% endif %}
                     <a href="#about">About</a>
                 </nav>
                 {% endcall %}
@@ -78,18 +78,30 @@
                 <a href="https://diffractor.com/" id="biglink">Visit Diffractor <span aria-hidden="true">&rarr;</span></a>
             </section>
 
-            {% if collection %}
-            <section class="collection-section" aria-labelledby="collection-heading">
-                <h2 id="collection-heading">Download the ImageWalker Collection</h2>
-                <p>All five editions run on Windows 10 and 11 on Intel and AMD PCs. Choose the installer or the portable ZIP.</p>
-                {% set folder = 'collection/' ~ collection.version ~ '/' %}
-                <div class="collection-links">
-                    <a class="collection-setup" href="{{ url_for('static', filename=folder ~ 'imagewalker-setup.exe') }}" download>Download setup (.exe)</a>
-                    <a href="{{ url_for('static', filename=folder ~ 'imagewalker-portable.zip') }}" download>Download portable ZIP</a>
-                    <a href="https://github.com/ZacWalk/imagewalker">Source code</a>
+            {% if downloads %}
+            <section id="downloads" class="downloads-section" aria-labelledby="downloads-heading">
+                <h2 id="downloads-heading">Download ImageWalker</h2>
+                <p>Both run on Windows 10 and 11 on Intel and AMD PCs. Setup installs for you alone and picks the 32-bit or 64-bit build;
+                    the portable ZIP holds both builds, to extract to a writable folder.</p>
+                <div class="download-list">
+                    {% for product in downloads %}
+                    {% if product.key == '3.0' %}
+                    <div class="download" id="download-3-0">
+                        <h3>ImageWalker 3.0</h3>
+                        <p>Photos, video and audio, with editing and file workflows. <span class="version-year">Version {{ product.version }}</span></p>
+                    {% else %}
+                    <div class="download" id="download-legacy">
+                        <h3>Legacy Collection</h3>
+                        <p>ImageWalker 1.0, 2.0, 2.2 and 2.3, side by side. <span class="version-year">Version {{ product.version }}</span></p>
+                    {% endif %}
+                        <div class="collection-links">
+                            <a class="collection-setup" href="{{ product.setup.href }}" download>Download setup (.exe, {{ product.setup.megabytes }}&nbsp;MB)</a>
+                            <a href="{{ product.zip.href }}" download>Portable ZIP ({{ product.zip.megabytes }}&nbsp;MB)</a>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
-                <p>The installer selects the 32-bit or 64-bit build and adds a Start menu shortcut for each edition.
-                    The portable ZIP includes both builds; extract it to a writable folder.</p>
+                <p><a href="https://github.com/ZacWalk/imagewalker/releases">All releases and their source code</a></p>
             </section>
             {% endif %}
 
@@ -123,6 +135,9 @@
                             <h4>ImageWalker {{ version }}</h4>
                             <p class="version-year">Released <time datetime="{{ year }}">{{ year }}</time></p>
                             <p>{{ description }}</p>
+                            {% if downloads %}
+                            <p class="version-download"><a href="#download-{{ '3-0' if version == '3.0' else 'legacy' }}">{{ 'Download ImageWalker 3.0' if version == '3.0' else 'Download it in the Legacy Collection' }}</a></p>
+                            {% endif %}
                             <p class="version-song">Theme song: <a href="https://www.youtube.com/watch?v={{ video }}">{{ song }}</a> by {{ artist }}</p>
                         </div>
                     </li>

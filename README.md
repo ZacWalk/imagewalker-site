@@ -1,6 +1,7 @@
 # ImageWalker Site
 
-Home of the ImageWalker Collection, five versions of the Windows photo browser and viewer.
+Home of ImageWalker, the Windows photo browser and viewer: ImageWalker 3.0 and
+the Legacy Collection of 1.0 to 2.3.
 
 Live at [imagewalker.com](https://imagewalker.com).
 
@@ -22,20 +23,15 @@ Run the page, SEO and download checks:
 .\.venv\Scripts\python.exe -m unittest discover -s test -q
 ```
 
-### Collection downloads
+### Downloads
 
-Run `.\tools\stage-release.ps1 -ReleaseDirectory <signed-build-output>` with
-the output of ImageWalker's release script. It checks the hashes and setup
-signature and stages the installer and portable ZIP under one versioned
-download path. The page shows the download links only when the release manifest
-is staged. Link to the exact source release in the
-[ImageWalker repository](https://github.com/ZacWalk/imagewalker)
-before publishing. Report software problems through
+The downloads are the setups and portable ZIPs of ImageWalker's
+[GitHub releases](https://github.com/ZacWalk/imagewalker/releases), which the
+site never hosts. After publishing a release, run `.\tools\sync-releases.ps1`:
+it writes `web/releases.json` from the latest ImageWalker 3.0 and Legacy
+Collection releases, after checking that each holds the files its manifest
+names. Commit the file and deploy. The page links each file as
+`/download/<name>`, which redirects to the current release's copy, and the
+Collection's old `/static/collection/...` links redirect to the Downloads
+section. Report software problems through
 [GitHub Issues](https://github.com/ZacWalk/imagewalker/issues).
-
-The Collection files are deployment inputs, not committed binaries. Stage
-them in the checkout used to deploy. After testing locally, verify that
-the release manifest and both downloads are included in the deployment
-from `web`. Assign a new Collection version for any replacement rather than
-overwriting an existing download URL. App Engine accepts at most 32 MB per
-static file.
