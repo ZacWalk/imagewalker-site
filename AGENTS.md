@@ -58,11 +58,7 @@ python main.py
 
 ## Deployment
 
-Deploy to Google App Engine:
-```bash
-cd web
-gcloud app deploy
-```
+Deploy with `.\dd.ps1 deploy`, which deploys `web` to the `imagewalker-site` App Engine project whatever project gcloud has selected; never run `gcloud app deploy` on its own. [ImageWalker's deployment guide](https://github.com/ZacWalk/imagewalker/blob/master/docs/deployment.md#update-imagewalkercom) covers updating the site after a release, checking it and undoing a deploy.
 
 ## Key Files
 

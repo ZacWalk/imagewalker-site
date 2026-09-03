@@ -25,13 +25,10 @@ Run the page, SEO and download checks:
 
 ### Downloads
 
-The downloads are the setups and portable ZIPs of ImageWalker's
+The setups and ZIPs are ImageWalker's
 [GitHub releases](https://github.com/ZacWalk/imagewalker/releases), which the
-site never hosts. After publishing a release, run `.\tools\sync-releases.ps1`:
-it writes `web/releases.json` from the latest ImageWalker 3.0 and Legacy
-Collection releases, after checking that each holds the files its manifest
-names. Commit the file and deploy. The page links each file as
-`/download/<name>`, which redirects to the current release's copy, and the
-Collection's old `/static/collection/...` links redirect to the Downloads
-section. Report software problems through
-[GitHub Issues](https://github.com/ZacWalk/imagewalker/issues).
+site never hosts. After a release, update the site as
+[ImageWalker's deployment guide](https://github.com/ZacWalk/imagewalker/blob/master/docs/deployment.md#update-imagewalkercom)
+describes: `.\tools\sync-releases.ps1` writes `web/releases.json` from the
+latest releases; commit it, then deploy with `.\dd.ps1 deploy`. Report software
+problems through [GitHub Issues](https://github.com/ZacWalk/imagewalker/issues).
