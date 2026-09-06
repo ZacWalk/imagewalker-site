@@ -27,10 +27,10 @@
 
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='iw.css', v=stylesheet_version) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='site-cards/identity-v1.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='reading/v1.css') }}">
+    {{ site_menu.identity_css() }}
+    {{ site_menu.reading_css() }}
     {{ site_menu.assets() }}
-    <link rel="stylesheet" href="{{ url_for('static', filename='site-cards/v5.css') }}">
+    {{ site_menu.cards_css() }}
     <meta name="google-site-verification" content="wjLO70wPZ7-btXyDgqozq0UH08t_uJhl2xRaelZ7Uu8">
 
     <!-- Structured data -->
@@ -44,6 +44,12 @@
       "softwareRequirements": "Microsoft Windows",
       "applicationCategory": "MultimediaApplication",
       "applicationSubCategory": "Photo Management",
+      {% if downloads and downloads[0].version %}"softwareVersion": {{ downloads[0].version | tojson }},{% endif %}
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
       "url": "https://imagewalker.com/",
       "author": {
         "@type": "Person",
@@ -81,8 +87,8 @@
             {% if downloads %}
             <section id="downloads" class="downloads-section" aria-labelledby="downloads-heading">
                 <h2 id="downloads-heading">Download ImageWalker</h2>
-                <p>Both run on Windows 10 and 11 on Intel and AMD PCs. Setup installs for you alone and picks the 32-bit or 64-bit build;
-                    the portable ZIP holds both builds, to extract to a writable folder.</p>
+                <p>Both editions run on Windows 10 and 11. Setup picks the 32-bit or 64-bit build and the portable ZIP holds both.
+                    ImageWalker 3.0 also supports Debian on 64-bit Intel and AMD PCs.</p>
                 <div class="download-list">
                     {% for product in downloads %}
                     {% if product.key == '3.0' %}
@@ -95,8 +101,9 @@
                         <p>ImageWalker 1.0, 2.0, 2.2 and 2.3, side by side. <span class="version-year">Version {{ product.version }}</span></p>
                     {% endif %}
                         <div class="collection-links">
-                            <a class="collection-setup" href="{{ product.setup.href }}" download>Download setup (.exe, {{ product.setup.megabytes }}&nbsp;MB)</a>
-                            <a href="{{ product.zip.href }}" download>Portable ZIP ({{ product.zip.megabytes }}&nbsp;MB)</a>
+                            {% if product.setup %}<a class="collection-setup" href="{{ product.setup.href }}" download>Download setup (.exe, {{ product.setup.megabytes }}&nbsp;MB)</a>{% endif %}
+                            {% if product.zip %}<a href="{{ product.zip.href }}" download>Portable ZIP ({{ product.zip.megabytes }}&nbsp;MB)</a>{% endif %}
+                            {% if product.deb %}<a href="{{ product.deb.href }}" download>Debian amd64 (.deb, {{ product.deb.megabytes }}&nbsp;MB)</a>{% endif %}
                         </div>
                     </div>
                     {% endfor %}
@@ -114,7 +121,7 @@
                 <h3 id="screenshots-heading">Versions</h3>
                 <ol class="version-list">
                     {% for version, year, width, height, subject, song, artist, video, description in [
-                        ('3.0', '2026', 1298, 847, 'blue boats', 'Ordinary', 'Alex Warren', 'u2ah9tWTkmk',
+                        ('3.0', '2026', 1280, 800, 'the Blue Marble in an Apollo photo gallery', 'Ordinary', 'Alex Warren', 'u2ah9tWTkmk',
                          'Plays video and audio, edits photos and trims recordings, converts and resizes files, and renames them in batches.'),
                         ('2.3', '2006', 1536, 803, 'a cocktail splashing against a red backdrop', 'Crazy', 'Gnarls Barkley', '-N4jf6rtyuw',
                          'Introduced a dark interface, image tagging and automatic photo rotation using EXIF orientation.'),
@@ -135,6 +142,7 @@
                             <h4>ImageWalker {{ version }}</h4>
                             <p class="version-year">Released <time datetime="{{ year }}">{{ year }}</time></p>
                             <p>{{ description }}</p>
+                            {% if version == '3.0' %}<p>Apollo photography: <a href="https://images.nasa.gov/">NASA Image and Video Library</a>.</p>{% endif %}
                             {% if downloads %}
                             <p class="version-download"><a href="#download-{{ '3-0' if version == '3.0' else 'legacy' }}">{{ 'Download ImageWalker 3.0' if version == '3.0' else 'Download it in the Legacy Collection' }}</a></p>
                             {% endif %}

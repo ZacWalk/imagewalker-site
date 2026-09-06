@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /health
+Disallow: /ver
 
 Sitemap: https://imagewalker.com/sitemap.xml

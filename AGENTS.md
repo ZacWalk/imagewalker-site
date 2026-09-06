@@ -13,7 +13,7 @@ This is the home of **ImageWalker**, a Windows desktop photo browser by Zac Walk
 
 ## Tech Stack
 
-- **Platform:** Google App Engine (Python 3.11 Standard Environment)
+- **Platform:** Google App Engine (Python 3.13 Standard Environment)
 - **Framework:** Flask
 - **Templating:** Jinja2 (via Flask)
 - **Styling:** Modern CSS with custom properties (CSS variables)

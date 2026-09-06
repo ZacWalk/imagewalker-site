@@ -7,12 +7,16 @@
 
 param(
     [Parameter(Position=0)]
-    [ValidateSet("deploy", "run", "format", "help")]
+    [ValidateSet("deploy", "run", "format", "test", "help")]
     [string]$Command = "help",
 
     # Deploy options
     [switch]$NoPromote,
-    [string]$Version = ""
+    [string]$Version = "",
+
+    # Anything after the command that is not a named option, such as `format --check`.
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$Rest = @()
 )
 
 # Hard-pinned: this repo is the imagewalker-site project. Never deploy
@@ -36,6 +40,7 @@ function Show-Help {
     Write-Host "  deploy         - Deploy to Google App Engine"
     Write-Host "  format         - Format all Python files with Black"
     Write-Host "  format --check - Check formatting without changes"
+    Write-Host "  test           - Run the unit test suite"
     Write-Host "  help           - Show this help message"
     Write-Host ""
     Write-Host "Deploy Options:" -ForegroundColor Green
@@ -69,21 +74,37 @@ function Get-VenvPython {
 }
 
 function Invoke-Format {
+    param([switch]$Check)
+
     $VenvPython = Get-VenvPython
-    
+    $paths = @((Join-Path $ScriptRoot "web"))
+
     # Check if black is installed, install if not
     & $VenvPython -m black --version 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Black not found. Installing..." -ForegroundColor Yellow
         & $VenvPython -m pip install black
     }
-    
-    if ($Args -contains "--check") {
+
+    if ($Check) {
         Write-Host "Checking Python formatting..." -ForegroundColor Cyan
-        & $VenvPython -m black --check web/
+        & $VenvPython -m black --check @paths
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     } else {
         Write-Host "Formatting Python files..." -ForegroundColor Cyan
-        & $VenvPython -m black web/
+        & $VenvPython -m black @paths
+    }
+}
+
+function Invoke-Test {
+    $VenvPython = Get-VenvPython
+    Push-Location $ScriptRoot
+    try {
+        & $VenvPython -m unittest discover -s test -q
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    finally {
+        Pop-Location
     }
 }
 
@@ -211,10 +232,18 @@ function Invoke-Run {
 }
 
 # Main
+$unknown = @($Rest | Where-Object { -not ($Command -eq "format" -and $_ -eq "--check") })
+if ($unknown.Count -gt 0) {
+    Write-Host "Unknown argument(s): $($unknown -join ' ')" -ForegroundColor Red
+    Write-Host "Run .\dd.ps1 help for the options." -ForegroundColor Yellow
+    exit 1
+}
+
 switch ($Command) {
     "deploy" { Invoke-Deploy }
     "run"    { Invoke-Run }
-    "format" { Invoke-Format }
+    "format" { Invoke-Format -Check:($Rest -contains "--check") }
+    "test"   { Invoke-Test }
     "help"   { Show-Help }
     default  { Show-Help }
 }
