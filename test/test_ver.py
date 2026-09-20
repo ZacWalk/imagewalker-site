@@ -51,6 +51,7 @@ class VersionCheckTests(unittest.TestCase):
 
         self.assertEqual(older.status_code, 200)
         self.assertEqual(older.headers.get("Cache-Control"), "no-store")
+        self.assertEqual(older.headers.get("X-Robots-Tag"), "noindex, nofollow")
         self.assertEqual(
             older.get_json(), {"current_version": "3.0.0.9", "action": "update"}
         )
@@ -165,10 +166,35 @@ class VersionCheckTests(unittest.TestCase):
             with patch("web.main._RELEASES", manifest):
                 resp = self.client.get("/imagewalker-3.0-setup.exe")
         self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp.headers.get("Cache-Control"), "no-cache")
+        self.assertEqual(resp.headers.get("X-Robots-Tag"), "noindex, nofollow")
         self.assertEqual(
             resp.headers["Location"],
             "https://github.com/ZacWalk/imagewalker/releases/download/v3.0.0.9/imagewalker-3.0-setup.exe",
         )
+
+    def test_root_setups_redirect_to_each_build_the_updater_asks_for(self) -> None:
+        # ImageWalker 3.0 fetches the setup for the Windows it runs on: the 32-bit
+        # build's ends in -x86.
+        releases = {"3.0": {"version": "3.0.0.10", "tag": "v3.0.0.10", "files": {
+            "imagewalker-3.0-setup.exe": {"bytes": 11_000_000, "sha256": "0" * 64},
+            "imagewalker-3.0-setup-x86.exe": {"bytes": 9_000_000, "sha256": "1" * 64},
+        }}}
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder) / "releases.json"
+            manifest.write_text(json.dumps(releases), encoding="utf-8")
+            with patch("web.main._RELEASES", manifest):
+                responses = {
+                    name: self.client.get(f"/{name}")
+                    for name in ("imagewalker-3.0-setup.exe", "imagewalker-3.0-setup-x86.exe")
+                }
+        for name, resp in responses.items():
+            with self.subTest(name=name):
+                self.assertEqual(resp.status_code, 302)
+                self.assertEqual(
+                    resp.headers["Location"],
+                    f"https://github.com/ZacWalk/imagewalker/releases/download/v3.0.0.10/{name}",
+                )
 
 
 if __name__ == "__main__":
