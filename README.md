@@ -35,7 +35,7 @@ site never hosts. `/ver` answers ImageWalker 3.0's update check against the
 published `3.0` version in `web/releases.json` (forwarding check-in metrics to
 `diffractor.com/ver/imagewalker` in production), and `/imagewalker-3.0-setup.exe`
 and `/imagewalker-3.0-setup-x86.exe` redirect the in-app updater to the current
-setup asset for its Windows: from 3.0.0.10 each build has its own setup and ZIP,
+setup asset for its Windows: from 3.1.0.0 each build has its own setup and ZIP,
 the 32-bit build's ending in `-x86`, which the page offers beside the 64-bit
 build's once the release has them. After a release, update the site as
 [ImageWalker's deployment guide](https://github.com/ZacWalk/imagewalker/blob/master/docs/deployment.md#update-imagewalkercom)

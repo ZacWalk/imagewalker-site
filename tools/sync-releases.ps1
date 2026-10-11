@@ -37,6 +37,11 @@ try {
         $assets = @{}
         foreach ($asset in (gh release view $tag --repo $repository --json assets | ConvertFrom-Json).assets) {
             $assets[$asset.name] = $asset.size
+            # The Debian package is built on Linux and attached beside what the manifest lists.
+            if ($asset.name -like '*.deb' -and -not $manifest.files.ContainsKey($asset.name)) {
+                if ($asset.digest -notmatch '^sha256:([0-9a-f]{64})$') { throw "$tag gives no SHA-256 for $($asset.name)." }
+                $manifest.files[$asset.name] = [ordered]@{ bytes = $asset.size; sha256 = $Matches[1] }
+            }
         }
         foreach ($name in $manifest.files.Keys) {
             if ($assets[$name] -ne $manifest.files[$name].bytes) {

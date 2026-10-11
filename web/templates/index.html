@@ -117,7 +117,7 @@
                         {% if iw30.deb %}<a href="{{ iw30.deb.href }}" download>Debian amd64 (.deb, {{ iw30.deb.megabytes }}&nbsp;MB)</a>{% endif %}
                     </div>
                     {% endif %}
-                    <p class="hero-note">{% if iw30 %}Version {{ iw30.version }}, for {% if iw30.setup_x86 or iw30.zip_x86 %}32- and {% endif %}64-bit Windows 10 and 11 and for Debian on 64-bit Intel and AMD PCs.
+                    <p class="hero-note">{% if iw30 %}Version {{ iw30.version }}, for {% if iw30.setup_x86 or iw30.zip_x86 %}32- and {% endif %}64-bit Windows 10 and 11{% if iw30.deb %} and for Debian on 64-bit Intel and AMD PCs{% endif %}.
                         {% endif %}<a href="https://github.com/ZacWalk/imagewalker/releases">All releases and their source code</a></p>
                     <p class="hero-note">Want to search your whole collection, name faces or see where photos were taken?
                         That takes an index, so use <a href="https://diffractor.com/">Diffractor</a>.</p>

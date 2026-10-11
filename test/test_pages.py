@@ -425,8 +425,9 @@ class PageTests(unittest.TestCase):
                 self.assertEqual(release["product"], key)
                 self.assertTrue(release["signed"])
                 self.assertTrue(release["tag"].startswith("v3." if key == "3.0" else "legacy-"))
-                extensions = ["deb", "exe", "zip"] if key == "3.0" else ["exe", "zip"]
-                self.assertEqual(sorted(name.rsplit(".", 1)[1] for name in release["files"]), extensions)
+                extensions = {name.rsplit(".", 1)[1] for name in release["files"]}
+                self.assertLessEqual({"exe", "zip"}, extensions)
+                self.assertLessEqual(extensions, {"exe", "zip", "deb"} if key == "3.0" else {"exe", "zip"})
                 for details in release["files"].values():
                     self.assertGreater(details["bytes"], 0)
                     self.assertRegex(details["sha256"], r"^[0-9a-f]{64}$")
@@ -501,7 +502,8 @@ class PageTests(unittest.TestCase):
             "a crash is reported automatically by the next start",
             "older than 30 days",
             "help@diffractor.com",
-            "MIT License",
+            "Mozilla Public License 2.0",
+            "files published before 31 December 2026, were under the MIT License",
         ):
             with self.subTest(fact=fact):
                 self.assertIn(fact, text)

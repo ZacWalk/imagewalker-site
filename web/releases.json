@@ -3,32 +3,42 @@
     "schema": 1,
     "product": "3.0",
     "name": "ImageWalker 3.0",
-    "version": "3.0.0.9",
-    "tag": "v3.0.0.9",
-    "commit": "8f360a9b02c3e1409e6ae731b44a2aad494f3ffd",
+    "version": "3.1.0.0",
+    "tag": "v3.1.0.0",
+    "commit": "3835baedd9e2b0474cd8408dab805384f836e823",
     "signed": true,
     "editions": [
       "3.0"
     ],
     "dependencies": {
-      "libdesktop": "583a631f81d9feba60cbd145ff66f701f765b0ad",
-      "libfiles": "0c38bb23b180369611455fca3cd24d6603bb68d6",
-      "lib64": "11bfacf91a78201877ffd0aa83b9d652428c4f11",
-      "libopenmpt": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz",
-      "ffmpeg": "48f73e9288ad2883b385ba10d1473cc4ab02d67e"
+      "libdesktop": "3ad677b5a1ffb64aad7495b7bae76e1b3086da75",
+      "libfiles": "6a4e8d52f8c45f3e9fc033161b4a6e3365850953",
+      "lib64": "4a942159793e170bd8a19df65a9e2f786e98ead9",
+      "libopenmpt": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.11+release.autotools.tar.gz",
+      "ffmpeg": "48f73e9288ad2883b385ba10d1473cc4ab02d67e",
+      "bzip2": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+      "liblzma": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz"
     },
     "files": {
       "imagewalker-3.0-setup.exe": {
-        "bytes": 20774912,
-        "sha256": "90d54b7d083a8d220cb1b335adac5ea907ab44b6d876a9aa2a79159668372fa9"
+        "bytes": 14074944,
+        "sha256": "3b69718db8dd4898733cefda153569c4e5f6dc92a1196ad91c82562fd1b17523"
+      },
+      "imagewalker-3.0-setup-x86.exe": {
+        "bytes": 11386760,
+        "sha256": "41302657af333e07e2639a793f09ad1d269141e304453371627e136910fb0069"
       },
       "imagewalker-3.0-portable.zip": {
-        "bytes": 31140689,
-        "sha256": "27100157861c05c3682a9ef80c2262f78c90fc57514e8207f8f03823e573fd81"
+        "bytes": 20059323,
+        "sha256": "de7dc6336e7bc869dff736c3d4eb78d226edef9320295edd28b5b421ef46bf65"
       },
-      "imagewalker_3.0.0.9_amd64.deb": {
-        "bytes": 24079772,
-        "sha256": "0bbfeae357cad851522784e0bf0e6e4e965f020147828f0b924e5243e7a10f84"
+      "imagewalker-3.0-portable-x86.zip": {
+        "bytes": 15984928,
+        "sha256": "124752747d42202e80a736c6e0f8cd8436f5cfa5f9ecdc340132bc26e35fe571"
+      },
+      "imagewalker_3.1.0.0_amd64.deb": {
+        "bytes": 26518074,
+        "sha256": "3212d0f69c4e0291fd7e4ab60738728509032580e7eea4b2b02d0642a3ef940f"
       }
     }
   },
@@ -38,7 +48,7 @@
     "name": "ImageWalker Legacy Collection",
     "version": "2026.12",
     "tag": "legacy-2026.12",
-    "commit": "f96e1f27ba2f7ae6527b99460b8ac4c4ac6186e5",
+    "commit": "3835baedd9e2b0474cd8408dab805384f836e823",
     "signed": true,
     "editions": [
       "1.0",
@@ -47,18 +57,20 @@
       "2.3"
     ],
     "dependencies": {
-      "libdesktop": "9dc5619e4ec15cdfc052148fc254a77e372423d5",
-      "libfiles": "6503ef64070f4eaf175c4d5d0e5dabec56e302a2",
-      "hunspell": "1.7.6"
+      "libfiles": "6a4e8d52f8c45f3e9fc033161b4a6e3365850953"
     },
     "files": {
       "imagewalker-legacy-setup.exe": {
-        "bytes": 5884328,
-        "sha256": "8776cb20e766e454a364e96445d45218993c4e5a275e87b9d72f1da35b83f792"
+        "bytes": 14993392,
+        "sha256": "97c47213758278cf53bda891bbc87fed7d0e9b12f118e3ca0401c154b4794ba2"
       },
       "imagewalker-legacy-portable.zip": {
-        "bytes": 18041222,
-        "sha256": "529920aa982a67b1aaa60c07736670032f02d66c3e31f9e9cee6cb2e9a65e317"
+        "bytes": 15129747,
+        "sha256": "f96d79fd7c2a1c195604faa1f912bc8f50c698734f00ff04fa865f7c2d300ea8"
+      },
+      "imagewalker-legacy-portable-x86.zip": {
+        "bytes": 11926386,
+        "sha256": "d3f69181d3ac2f6257bf0b170f4baac601ec4c7683b7f911142f72e3b6aa56a6"
       }
     }
   }
