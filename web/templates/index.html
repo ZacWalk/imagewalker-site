@@ -1,12 +1,12 @@
 
+{% import "_site_menu.html" as site_menu %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site="imagewalker">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ImageWalker: Lightweight photo management software for Windows</title>
-    <meta name="keywords" content="ImageWalker, Windows, Windows photo viewer, desktop app, photo, video, photo viewer, jpeg, jpg, lightweight, convert, converter, digital camera, camera, thumbnail, view, viewer, edit, scale, find, search metadata, raw photo, straighten, crop, sharpen, denoise">
-    <meta name="description" content="ImageWalker is a lightweight Windows desktop photo and media management application. Optimized for your graphics card and PC. Now superseded by Diffractor.">
+    <title>Archived Windows Photo Software Downloads | ImageWalker</title>
+    <meta name="description" content="Download archived ImageWalker photo software for Windows. ImageWalker is now Diffractor; find the current app and older installers here.">
     <meta name="author" content="Zac Walker">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://imagewalker.com/">
@@ -14,20 +14,23 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ImageWalker">
-    <meta property="og:title" content="ImageWalker: Lightweight Windows photo management software">
+    <meta property="og:title" content="Archived Windows Photo Software Downloads | ImageWalker">
     <meta property="og:description" content="ImageWalker is a lightweight Windows desktop photo manager. Now Diffractor — faster, with video support. Older ImageWalker versions are archived here.">
     <meta property="og:url" content="https://imagewalker.com/">
     <meta property="og:image" content="https://imagewalker.com/static/title.png">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ImageWalker: Lightweight Windows photo management software">
+    <meta name="twitter:title" content="Archived Windows Photo Software Downloads | ImageWalker">
     <meta name="twitter:description" content="ImageWalker is a lightweight Windows desktop photo manager. Now Diffractor — faster, with video support. Older ImageWalker versions are archived here.">
     <meta name="twitter:image" content="https://imagewalker.com/static/title.png">
 
-    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
-    <link rel="shortcut icon" href="/static/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="/static/iw.css">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='iw.css', v=stylesheet_version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site-cards/identity-v1.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='reading/v1.css') }}">
+    {{ site_menu.assets() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='site-cards/v5.css') }}">
     <meta name="google-site-verification" content="wjLO70wPZ7-btXyDgqozq0UH08t_uJhl2xRaelZ7Uu8">
 
     <!-- Structured data -->
@@ -36,85 +39,79 @@
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "ImageWalker",
-      "alternateName": "Diffractor",
       "description": "Lightweight Windows desktop application for photo and media management.",
       "operatingSystem": "Windows",
       "softwareRequirements": "Microsoft Windows",
       "applicationCategory": "MultimediaApplication",
       "applicationSubCategory": "Photo Management",
       "url": "https://imagewalker.com/",
-      "sameAs": "https://diffractor.com/",
       "author": {
         "@type": "Person",
-        "name": "Zac Walker"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
+        "name": "Zac Walker",
+        "url": "https://zacwalk.com/"
       }
     }
     </script>
 </head>
 <body>
-    <div id="main">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" tabindex="-1">
         <div id="content">
-            <!-- Header -->
-            <div class="header">
-                <img src="/static/title.png" alt="ImageWalker">
-            </div>
-            
-            <!-- CTA Banner -->
-            <a href="https://diffractor.com/" id="biglink">
-                <img src="/static/bulb.png" alt="Diffractor">
+            <header class="header">
+                <h1><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></h1>
+                {% call site_menu.navigation() %}
+                <nav aria-label="On this page">
+                    <a href="#archive-heading">Downloads</a>
+                    <a href="#about">About</a>
+                </nav>
+                {% endcall %}
+            </header>
+
+            <section class="successor" aria-labelledby="successor-heading">
+                <img src="/static/bulb.png" alt="Diffractor lamp" width="128" height="128">
                 <div>
-                    <p>
-                        ImageWalker has had a <strong>name change</strong> — it is now called <strong>Diffractor</strong>.
-                    </p>
-                    <p class="mt-1">
-                        Diffractor does all the cool things you use ImageWalker for but it's faster and handles video as well. 
-                        If you have an ImageWalker registration, it will be moved over to a Diffractor sponsorship.
-                    </p>
+                    <h2 id="successor-heading">ImageWalker is now Diffractor</h2>
+                    <p>Diffractor is the current Windows app for photos and video.
+                        Your ImageWalker registration carries over as a Diffractor sponsorship.</p>
                 </div>
-            </a>
-            
-            <!-- Archive Section -->
-            <div class="archive-section">
-                <h2>Looking for an older version? They're archived below:</h2>
-                
-                <div class="versions-grid">
-                    <div class="version-card">
-                        <a href="/static/ImageWalkerSetup231.exe">
-                            <img src="/static/v231.png" alt="Version 2.31">
-                            <span class="version-year">Released in 2006</span>
-                            <span class="version-number">Version 2.31</span>
-                            <span class="version-song">"Crazy"<br>by Gnarls Barkley</span>
-                        </a>
-                    </div>
-                    
-                    <div class="version-card">
-                        <a href="/static/ImageWalkerSetup220.exe">
-                            <img src="/static/v221.png" alt="Version 2.20">
-                            <span class="version-year">Released in 2003</span>
-                            <span class="version-number">Version 2.20</span>
-                            <span class="version-song">"Where Is the Love?"<br>by The Black Eyed Peas</span>
-                        </a>
-                    </div>
-                    
-                    <div class="version-card">
-                        <a href="/static/ImageWalkerSetup201.exe">
-                            <img src="/static/v201.png" alt="Version 2.01">
-                            <span class="version-year">Released in 2001</span>
-                            <span class="version-number">Version 2.01</span>
-                            <span class="version-song">"It Wasn't Me"<br>by Shaggy</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
+                <a href="https://www.diffractor.com/" id="biglink">Visit Diffractor <span aria-hidden="true">&rarr;</span></a>
+            </section>
+
+            <section class="archive-section" aria-labelledby="archive-heading">
+                <header data-reading="head">
+                <h2 id="archive-heading">Archived ImageWalker downloads</h2>
+                <p>The original Windows installers, newest first.</p>
+                </header>
+                <ol class="versions-grid" data-reading="grid">
+                    {% for version, year, image, height, song, artist in [
+                        ('2.31', '2006', 'v231.png', 141, 'Crazy', 'Gnarls Barkley'),
+                        ('2.20', '2003', 'v221.png', 152, 'Where Is the Love?', 'The Black Eyed Peas'),
+                        ('2.01', '2001', 'v201.png', 152, "It Wasn't Me", 'Shaggy')
+                    ] %}
+                    <li class="version-card" data-reading="panel">
+                        <img src="/static/{{ image }}" alt="ImageWalker {{ version }} photo browser" width="250" height="{{ height }}">
+                        <div class="version-info">
+                            <h3>Version {{ version }}</h3>
+                            <span class="version-year">{{ year }}</span>
+                            <p class="version-song">On the radio: &ldquo;{{ song }}&rdquo; by {{ artist }}</p>
+                            <a href="/static/ImageWalkerSetup{{ version|replace('.', '') }}.exe" download>Download {{ version }} (.exe)</a>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <section id="about" class="about-section" aria-labelledby="about-heading">
+                <h2 id="about-heading">About ImageWalker</h2>
+                <p>ImageWalker was written by <a href="https://zacwalk.com/" rel="author">Zac Walker</a>. It was succeeded by Diffractor; this archive keeps the original downloads available.</p>
+            </section>
+            <section id="my-sites" aria-labelledby="my-sites-heading">
+                <h2 id="my-sites-heading">My other sites</h2>
+                {% with site_to_replace = 'diffractor' %}
+                    {% include '_site_cards.html' %}
+                {% endwith %}
+            </section>
         </div>
-    </div>
-    <footer class="site-footer">
-        <p>ImageWalker was written by <a href="https://rethinkify.com/" rel="author">Zac Walker</a>.</p>
-    </footer>
+    </main>
 </body>
 </html>

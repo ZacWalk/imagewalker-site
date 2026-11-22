@@ -36,10 +36,10 @@ web/
 ## Design System
 
 The site uses CSS custom properties for theming:
-- `--accent`: Primary blue (#3b82f6)
-- `--bg-primary/secondary/card`: Dark theme backgrounds
-- `--text-primary/secondary/muted`: Text hierarchy
-- `--radius-sm/md/lg`: Border radius tokens
+- `--accent` marks links; `--bg-primary` and `--bg-secondary` separate the page from the current-app notice.
+- `--text-primary`, `--text-secondary` and `--text-muted` distinguish release titles, descriptions and dates.
+- Copper archive headings and dividers use the shared ImageWalker identity; links keep their blue.
+- Keep **Visit Diffractor** separate from the archive. Only the explicitly labelled `.exe` links download installers; clicking a screenshot does not.
 
 ## Local Development
 

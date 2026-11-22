@@ -1,9 +1,33 @@
-from flask import Flask, render_template, send_from_directory
+from flask import Flask, redirect, render_template, request, send_from_directory
+import hashlib
+from pathlib import Path
+from urllib.parse import urlsplit
 import os
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
+app.jinja_env.globals["stylesheet_version"] = hashlib.sha256(
+    (Path(app.root_path) / "static" / "iw.css").read_bytes()
+).hexdigest()[:12]
 
 _IS_PROD = os.getenv("GAE_ENV", "").startswith("standard")
+
+CANONICAL_ORIGIN = "https://imagewalker.com"
+_CANONICAL_HOST = urlsplit(CANONICAL_ORIGIN).hostname
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0"}
+
+
+@app.before_request
+def _redirect_to_canonical_host():
+    """301 every other host (www.imagewalker.com, *.appspot.com) to imagewalker.com.
+
+    Otherwise search engines crawl each host as a separate copy of the site.
+    Paths with their own app.yaml handlers (/static, robots, sitemap, .exe) never reach this hook.
+    """
+    host = (request.host or "").split(":")[0].lower()
+    if not host or host == _CANONICAL_HOST or host in _LOCAL_HOSTS:
+        return None
+    path = request.full_path if request.query_string else request.path
+    return redirect(CANONICAL_ORIGIN + path, code=301)
 
 
 @app.after_request
@@ -27,6 +51,19 @@ def index():
     return render_template("index.html")
 
 
+@app.get("/about")
+@app.get("/about.html")
+def about():
+    return redirect("/#about", code=301)
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory(
+        app.static_folder, "favicon.svg", mimetype="image/svg+xml"
+    )
+
+
 @app.route("/robots.txt")
 def robots_txt():
     return send_from_directory(app.static_folder, "robots.txt", mimetype="text/plain")
@@ -45,6 +82,10 @@ def serve_static(filename):
     static_dir = os.path.join(app.root_path, "static")
     if os.path.exists(os.path.join(static_dir, filename)):
         return send_from_directory(static_dir, filename)
+    if filename.endswith(".html"):
+        # Other pages of the old static site (index.html, download.html, ...)
+        # are all covered by the single home page now.
+        return redirect("/", code=301)
     return "Not Found", 404
 
 
