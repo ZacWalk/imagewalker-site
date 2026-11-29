@@ -1,15 +1,15 @@
 {% set cards = [
-  ('diffractor', 'Diffractor', 'https://www.diffractor.com/', 'diffractor.com', 'diffractor.webp', 400, 400,
-   'The fastest photo and video organiser on Windows. Free, local-only, no subscription.'),
+  ('diffractor', 'Diffractor', 'https://diffractor.com/', 'diffractor.com', 'diffractor.webp', 400, 400,
+   'Browse, tag and find photos and videos on your Windows PC. Your collection stays on your drives.'),
   ('64ready', '64Ready', 'https://64ready.com/', '64ready.com', '64ready-logo.svg', 392, 499,
-   'A Commodore 64 emulator in the browser, with labs for BASIC and 6502 assembly and an interactive guide to how the machine works.'),
+   'Write BASIC, step through 6502 assembly and watch the chips at work in a browser-based Commodore 64.'),
   ('alphagalactica', 'Alpha Galactica', 'https://alphagalactica.com/', 'alphagalactica.com', 'alpha-galactica-logo.svg', 512, 512,
-   'Independent research into technology stocks and the long-running investment themes behind them.'),
+   'Independent research on technology stocks, the themes behind them and what changed in the market.'),
   ('oldthinkpad', 'OldThinkPad', 'https://oldthinkpad.com/', 'oldthinkpad.com', 'oldthinkpad-701c.webp', 320, 320,
    'A field guide to vintage IBM ThinkPads, from the 700C to the 770, with a searchable library of original manuals and brochures.')
 ] %}
 {% set zacwalk_card = ('zacwalk', 'ZacWalk', 'https://zacwalk.com/', 'zacwalk.com', 'zacwalk-portrait.svg', 96, 96,
-                       'My personal site, software projects, and professional work.') %}
+                       'The stories behind my software, from desktop photo tools to compilers and emulators.') %}
 {% set art_dir = card_art_dir | default('site-cards') %}
 <ul class="site-grid" role="list">
   {% for entry in cards %}
@@ -17,7 +17,7 @@
     <li class="site-card" data-site="{{ theme }}">
       <a class="site-card-link" href="{{ href }}" aria-labelledby="site-card-{{ theme }}-title">
         <div class="site-card-image">
-          <img src="{{ url_for('static', filename=art_dir ~ '/' ~ image, v={'zacwalk': 'face-3', '64ready': 'case-2'}.get(theme)) }}" alt="{{ name }} artwork"
+          <img src="{{ url_for('static', filename=art_dir ~ '/' ~ image, v={'zacwalk': 'face-3', '64ready': 'case-2', 'alphagalactica': 'teal-1'}.get(theme)) }}" alt="{{ name }} artwork"
                width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
         </div>
         <div class="site-card-body">

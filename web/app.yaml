@@ -22,12 +22,6 @@ handlers:
   mime_type: application/xml
   secure: always
 
-- url: /.*\.exe
-  static_files: static/\0
-  upload: static/.*\.exe
-  mime_type: application/octet-stream
-  secure: always
-
 - url: /.*
   script: auto
   secure: always
