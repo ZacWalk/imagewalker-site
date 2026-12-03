@@ -91,17 +91,25 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 }
 #biglink:hover { background: var(--bg-primary); color: var(--text-primary); }
 
-.about-section header p, .collection-section p { margin-top: 0.45rem; }
-.version-info h4, .collection-section h2, .about-section h2 { color: var(--identity-ink); }
+.about-section header p, .downloads-section p { margin-top: 0.45rem; }
+.version-info h4, .downloads-section h2, .download h3, .about-section h2 { color: var(--identity-ink); }
 .about-section > h3 { margin-top: 1.25rem; }
 .version-info h4 { font-size: 1.17rem; }
-.collection-section {
+.downloads-section {
     margin-bottom: 2rem;
     padding: clamp(1rem, 2.5vw, 1.75rem);
     border: 1px solid var(--border);
     border-inline-start: 3px solid var(--identity-ink);
     background: var(--bg-secondary);
 }
+.download-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 0.5rem 2rem;
+    margin-top: 1.1rem;
+}
+.download h3 { font-size: 1.2rem; }
+.download .version-year { display: block; margin-top: 0.15rem; }
 .collection-links {
     display: flex;
     flex-wrap: wrap;

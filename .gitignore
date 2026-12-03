@@ -21,8 +21,6 @@ build/
 dist/
 *.egg-info/
 *.egg
-/web/imagewalker-release.json
-/web/static/collection/
 
 # IDE and editor
 .vscode/
