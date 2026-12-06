@@ -39,3 +39,9 @@
   --identity-mark: #bd865f;
   --identity-tint: #3d2e26;
 }
+
+[data-site="rethinkify"] {
+  --identity-ink: #80c6ff;
+  --identity-mark: #2a7ae8;
+  --identity-tint: #1b2c44;
+}

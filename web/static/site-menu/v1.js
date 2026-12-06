@@ -1,6 +1,7 @@
 (() => {
     const menu = document.querySelector('details[data-site-menu]');
-    const toggle = menu.querySelector('summary');
+    const toggle = menu?.querySelector('summary');
+    if (!menu || !toggle) return;
     const compact = matchMedia('(max-width: 900px)');
 
     function fit() {
@@ -9,7 +10,7 @@
         menu.open = !compact.matches;
         if (!compact.matches && focused === toggle) {
             const link = menu.querySelector('a[aria-current]') || menu.querySelector('a');
-            link.focus({ preventScroll: true });
+            link?.focus({ preventScroll: true });
         }
     }
 

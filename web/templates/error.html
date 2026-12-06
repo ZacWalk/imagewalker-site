@@ -1,0 +1,27 @@
+{% import "_site_menu.html" as site_menu %}
+<!DOCTYPE html>
+<html lang="en" data-site="imagewalker">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ code }} — {{ title }} | ImageWalker</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='iw.css', v=stylesheet_version) }}">
+    {{ site_menu.identity_css() }}
+</head>
+<body>
+    <main id="main">
+        <div id="content">
+            <header class="header">
+                <a href="/"><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></a>
+            </header>
+            <section class="about-section" aria-labelledby="error-heading">
+                <h1 id="error-heading">{{ title }} ({{ code }})</h1>
+                <p>{{ message }}</p>
+                <p><a href="/">Back to ImageWalker</a></p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

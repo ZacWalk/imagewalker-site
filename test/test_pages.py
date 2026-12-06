@@ -120,7 +120,7 @@ class PageTests(unittest.TestCase):
         self.assertEqual(years, ["2026", "2006", "2003", "2001", "1998"])
         self.assertEqual(songs, ["u2ah9tWTkmk", "-N4jf6rtyuw", "WpYeekQkAdc", "75fyFAh29XY", "TLGWQfK-6DY"])
 
-    def test_my_sites_has_four_cards_and_diffractor_has_only_the_banner(self) -> None:
+    def test_my_sites_has_five_cards_and_diffractor_has_only_the_banner(self) -> None:
         links = [attrs for tag, attrs in self.page.elements if tag == "a"]
         cards = [attrs["href"] for attrs in links if attrs.get("class") == "site-card-link"]
         self.assertEqual(cards, [
@@ -128,6 +128,7 @@ class PageTests(unittest.TestCase):
             "https://64ready.com/",
             "https://alphagalactica.com/",
             "https://oldthinkpad.com/",
+            "https://rethinkify.com/",
         ])
         self.assertEqual(
             [attrs.get("id") for attrs in links if attrs.get("href") == "https://diffractor.com/"],
@@ -186,6 +187,7 @@ class PageTests(unittest.TestCase):
             "3.0": {"version": "3.0.0.9", "tag": "v3.0.0.9", "files": {
                 "imagewalker-3.0-setup.exe": {"bytes": 12_340_000, "sha256": "0" * 64},
                 "imagewalker-3.0-portable.zip": {"bytes": 15_000_000, "sha256": "1" * 64},
+                "imagewalker_3.0.0.9_amd64.deb": {"bytes": 16_000_000, "sha256": "4" * 64},
             }},
             "legacy": {"version": "2026.12", "tag": "legacy-2026.12", "files": {
                 "imagewalker-legacy-setup.exe": {"bytes": 6_000_000, "sha256": "2" * 64},
@@ -198,6 +200,7 @@ class PageTests(unittest.TestCase):
             with patch("web.main._RELEASES", manifest):
                 response = self.client.get("/")
                 redirect = self.client.get("/download/imagewalker-legacy-setup.exe")
+                deb = self.client.get("/download/imagewalker_3.0.0.9_amd64.deb")
                 retired = self.client.get("/download/imagewalker-setup.exe")
         self.assertEqual(response.status_code, 200)
         page = PageParser()
@@ -207,12 +210,14 @@ class PageTests(unittest.TestCase):
         self.assertEqual(links, [
             "/download/imagewalker-3.0-setup.exe",
             "/download/imagewalker-3.0-portable.zip",
+            "/download/imagewalker_3.0.0.9_amd64.deb",
             "/download/imagewalker-legacy-setup.exe",
             "/download/imagewalker-legacy-portable.zip",
         ])
         text = response.get_data(as_text=True)
         self.assertIn("Version 3.0.0.9", text)
         self.assertIn("(.exe, 12.3&nbsp;MB)", text)
+        self.assertIn("Debian amd64 (.deb, 16.0&nbsp;MB)", text)
         rows = [attrs["href"] for tag, attrs in page.elements
                 if tag == "a" and str(attrs.get("href")).startswith("#download-")]
         self.assertEqual(rows, ["#download-3-0"] + ["#download-legacy"] * 4)
@@ -222,6 +227,11 @@ class PageTests(unittest.TestCase):
             "https://github.com/ZacWalk/imagewalker/releases/download/legacy-2026.12/imagewalker-legacy-setup.exe",
         )
         self.assertEqual(retired.status_code, 404)
+        self.assertEqual(deb.status_code, 302)
+        self.assertEqual(
+            deb.headers["Location"],
+            "https://github.com/ZacWalk/imagewalker/releases/download/v3.0.0.9/imagewalker_3.0.0.9_amd64.deb",
+        )
 
     def test_collection_links_lead_to_the_downloads(self) -> None:
         for path in (
@@ -242,7 +252,8 @@ class PageTests(unittest.TestCase):
                 self.assertEqual(release["product"], key)
                 self.assertTrue(release["signed"])
                 self.assertTrue(release["tag"].startswith("v3." if key == "3.0" else "legacy-"))
-                self.assertEqual(sorted(name.rsplit(".", 1)[1] for name in release["files"]), ["exe", "zip"])
+                extensions = ["deb", "exe", "zip"] if key == "3.0" else ["exe", "zip"]
+                self.assertEqual(sorted(name.rsplit(".", 1)[1] for name in release["files"]), extensions)
                 for details in release["files"].values():
                     self.assertGreater(details["bytes"], 0)
                     self.assertRegex(details["sha256"], r"^[0-9a-f]{64}$")
@@ -279,6 +290,58 @@ class PageTests(unittest.TestCase):
         )
         robots.close()
         sitemap.close()
+
+    def test_structured_data_declares_free_software_application(self) -> None:
+        match = re.search(
+            r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+            self.response.get_data(as_text=True),
+            re.S,
+        )
+        assert match is not None
+        app_ld = json.loads(match.group(1))
+        self.assertEqual(app_ld["@type"], "SoftwareApplication")
+        self.assertEqual(
+            app_ld["offers"],
+            {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        )
+
+    def test_health_and_security_headers(self) -> None:
+        health = self.client.get("/health", base_url="https://www.imagewalker.com")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_data(as_text=True), "ok")
+        csp = self.response.headers.get("Content-Security-Policy", "")
+        self.assertIn("default-src 'none'", csp)
+        self.assertIn("script-src 'self'", csp)
+        robots = self.client.get("/robots.txt")
+        self.assertIn("Disallow: /health", robots.get_data(as_text=True))
+        robots.close()
+
+    def test_missing_page_and_static_subdirectory_return_custom_404(self) -> None:
+        for path in ("/missing-page", "/screenshots"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 404)
+                body = response.get_data(as_text=True)
+                self.assertIn("Page not found", body)
+                self.assertIn('name="robots" content="noindex, follow"', body)
+
+    def test_partial_release_manifest_does_not_error(self) -> None:
+        partial = {
+            "3.0": {
+                "version": "3.0.0.9",
+                "tag": "v3.0.0.9",
+                "files": {
+                    "imagewalker-3.0-setup.exe": {"bytes": 12_000_000, "sha256": "0" * 64}
+                },
+            }
+        }
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder) / "releases.json"
+            manifest.write_text(json.dumps(partial), encoding="utf-8")
+            with patch("web.main._RELEASES", manifest):
+                response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("/download/imagewalker-3.0-setup.exe", response.get_data(as_text=True))
 
 
 if __name__ == "__main__":

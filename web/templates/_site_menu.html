@@ -1,6 +1,18 @@
+{% macro identity_css() -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='site-cards/identity-v1.css', v='496b7c38d3') }}">
+{%- endmacro %}
+
+{% macro reading_css() -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='reading/v1.css', v='c6612f13c2') }}">
+{%- endmacro %}
+
+{% macro cards_css() -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='site-cards/v5.css', v='0a7737eedd') }}">
+{%- endmacro %}
+
 {% macro assets() -%}
-<link rel="stylesheet" href="{{ url_for('static', filename='site-menu/v1.css') }}">
-<script defer src="{{ url_for('static', filename='site-menu/v1.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='site-menu/v1.css', v='6a745e0f46') }}">
+<script defer src="{{ url_for('static', filename='site-menu/v1.js', v='10b4ba3136') }}"></script>
 {%- endmacro %}
 
 {% macro navigation(open_by_default=true) -%}

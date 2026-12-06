@@ -3,28 +3,32 @@
     "schema": 1,
     "product": "3.0",
     "name": "ImageWalker 3.0",
-    "version": "3.0.0.8",
-    "tag": "v3.0.0.8",
-    "commit": "f96e1f27ba2f7ae6527b99460b8ac4c4ac6186e5",
+    "version": "3.0.0.9",
+    "tag": "v3.0.0.9",
+    "commit": "8f360a9b02c3e1409e6ae731b44a2aad494f3ffd",
     "signed": true,
     "editions": [
       "3.0"
     ],
     "dependencies": {
-      "libdesktop": "9dc5619e4ec15cdfc052148fc254a77e372423d5",
-      "libfiles": "6503ef64070f4eaf175c4d5d0e5dabec56e302a2",
-      "lib64": "1b763ddd78c01e91461bd25f7c2930ad8c4024af",
+      "libdesktop": "583a631f81d9feba60cbd145ff66f701f765b0ad",
+      "libfiles": "0c38bb23b180369611455fca3cd24d6603bb68d6",
+      "lib64": "11bfacf91a78201877ffd0aa83b9d652428c4f11",
       "libopenmpt": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.autotools.tar.gz",
-      "ffmpeg": "d35e13b9e05cc20f48373f88e399c8ef0c16fc61"
+      "ffmpeg": "48f73e9288ad2883b385ba10d1473cc4ab02d67e"
     },
     "files": {
       "imagewalker-3.0-setup.exe": {
-        "bytes": 12546944,
-        "sha256": "779251f24c863a9508e8b74a0d7f891d4700311661f2c450af707322669328af"
+        "bytes": 20774912,
+        "sha256": "90d54b7d083a8d220cb1b335adac5ea907ab44b6d876a9aa2a79159668372fa9"
       },
       "imagewalker-3.0-portable.zip": {
-        "bytes": 16311742,
-        "sha256": "81a3930d522fb459245823f2e6364adafda76086722a1662f777e2fe658fe35f"
+        "bytes": 31140689,
+        "sha256": "27100157861c05c3682a9ef80c2262f78c90fc57514e8207f8f03823e573fd81"
+      },
+      "imagewalker_3.0.0.9_amd64.deb": {
+        "bytes": 24079772,
+        "sha256": "0bbfeae357cad851522784e0bf0e6e4e965f020147828f0b924e5243e7a10f84"
       }
     }
   },
