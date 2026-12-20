@@ -1,4 +1,4 @@
-{% import "_site_menu.html" as site_menu %}
+{% import "_site_menu.html" as site_menu -%}
 <!DOCTYPE html>
 <html lang="en" data-site="imagewalker">
 <head>
@@ -6,15 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ code }} — {{ title }} | ImageWalker</title>
     <meta name="robots" content="noindex, follow">
-    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='iw.css', v=stylesheet_version) }}">
+    <link rel="icon" href="{{ static_url('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ static_url('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ static_url('favicon-96.png') }}" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}" sizes="180x180">
+    <link rel="stylesheet" type="text/css" href="{{ static_url('iw.css') }}">
     {{ site_menu.identity_css() }}
 </head>
 <body>
     <main id="main">
         <div id="content">
             <header class="header">
-                <a href="/"><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></a>
+                <a href="/"><img src="{{ static_url('title.png') }}" alt="ImageWalker" width="586" height="100"></a>
             </header>
             <section class="about-section" aria-labelledby="error-heading">
                 <h1 id="error-heading">{{ title }} ({{ code }})</h1>

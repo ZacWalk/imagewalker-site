@@ -1,0 +1,93 @@
+{% import "_site_menu.html" as site_menu %}
+<!DOCTYPE html>
+<html lang="en" data-site="imagewalker">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal &amp; Privacy | ImageWalker</title>
+    <meta name="description" content="ImageWalker's legal notice, licence and privacy statement: what ImageWalker 3.0 sends over the internet, and how to turn it off.">
+    <link rel="canonical" href="https://imagewalker.com/legal">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ImageWalker">
+    <meta property="og:title" content="Legal &amp; Privacy | ImageWalker">
+    <meta property="og:description" content="ImageWalker's legal notice, licence and privacy statement: what ImageWalker 3.0 sends over the internet, and how to turn it off.">
+    <meta property="og:url" content="https://imagewalker.com/legal">
+    <meta name="twitter:title" content="Legal &amp; Privacy | ImageWalker">
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='iw.css', v=stylesheet_version) }}">
+    {{ site_menu.identity_css() }}
+    {{ site_menu.reading_css() }}
+    {{ site_menu.assets() }}
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" tabindex="-1">
+        <div id="content">
+            <header class="header">
+                <a href="/"><img src="/static/title.png" alt="ImageWalker" width="586" height="100"></a>
+                {% call site_menu.navigation() %}
+                <nav aria-label="Site">
+                    <a href="/#downloads">Download</a>
+                    <a href="/#compare">ImageWalker or Diffractor</a>
+                    <a href="/#about">About</a>
+                </nav>
+                {% endcall %}
+            </header>
+
+            <section class="about-section" aria-labelledby="legal-heading">
+                <h1 id="legal-heading">Legal &amp; Privacy</h1>
+                <div data-reading="stack">
+                    <section data-reading="panel" aria-labelledby="notice-heading">
+                        <h2 id="notice-heading">Legal notice</h2>
+                        <p>imagewalker.com is operated by <a href="https://zacwalk.com/" rel="author">Zac Walker</a>. It offers
+                            ImageWalker 3.0 and the Legacy Collection (ImageWalker 1.0, 2.0, 2.2 and 2.3) for download from
+                            <a href="https://github.com/ZacWalk/imagewalker/releases">ImageWalker's GitHub releases</a>.</p>
+                        <p>ImageWalker is free software. Its source code is published under the
+                            <a href="https://github.com/ZacWalk/imagewalker/blob/master/LICENSE">MIT License</a> and is provided
+                            as is, without warranty of any kind. The executables also include code that keeps its own licence,
+                            among it libdesktop and libfiles under the Mozilla Public License 2.0, and FFmpeg, LibRaw, libheif
+                            and libde265 under the GNU Lesser General Public License; the
+                            <a href="https://github.com/ZacWalk/imagewalker#licence">Licence section of its README</a> says
+                            more of what they ask of anyone who passes ImageWalker on.</p>
+                    </section>
+
+                    <section data-reading="panel" aria-labelledby="privacy-heading">
+                        <h2 id="privacy-heading">Privacy</h2>
+                        <p>ImageWalker does not upload your photos, videos or other files: they stay in the folders where you
+                            keep them. Personal information is not sold or traded.</p>
+                        <p>The Legacy Collection never connects to the internet. ImageWalker 3.0 connects only for these:</p>
+                        <ul>
+                            <li><b>Update checks</b> &mdash; once a day it asks imagewalker.com whether a newer release is out,
+                                sending its version, whether this is its first run, and the operating system and its release,
+                                the processor architecture and how ImageWalker was installed. imagewalker.com passes these on to
+                                diffractor.com, which keeps daily counts of them. Turn the checks off with <b>Check for updates
+                                by connecting to the internet</b> in Options.</li>
+                            <li><b>Crash reports</b> &mdash; while <b>Send crash reports to help fix them</b> is on in Options, as
+                                it is unless you turn it off, a crash is reported automatically by the next start, to the
+                                Diffractor support service at diffractor.com. A report holds what crashed and where, the
+                                ImageWalker release, the operating system's version, an identifier made from your account name,
+                                the log of the session that crashed and, on Windows, a minidump: the program's stacks and global
+                                data at the moment it crashed. Your account name is taken out of the file paths in the report
+                                and the log, but other file and folder names remain, and the minidump can hold fragments of what
+                                ImageWalker was working on, so a report should not be assumed to be anonymous.</li>
+                        </ul>
+                        <p>An AI agent session (<code>-mcp</code>) does neither unless it was started with network access.</p>
+                        <p>Crash reports are stored on Google Cloud by the Diffractor support service. A daily cleanup deletes
+                            them, with their attachments, once they are older than 30 days. To have a report deleted sooner, or
+                            for any privacy question, email <a href="mailto:help@diffractor.com">help@diffractor.com</a> with the
+                            approximate date of the crash. Uninstalling ImageWalker does not delete reports already sent.</p>
+                    </section>
+
+                    <section data-reading="panel" aria-labelledby="site-heading">
+                        <h2 id="site-heading">This website</h2>
+                        <p>imagewalker.com sets no cookies and uses no analytics or advertising. Downloads come from GitHub,
+                            whose <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">privacy
+                            statement</a> applies to them.</p>
+                    </section>
+                </div>
+                <p><a href="/">Back to ImageWalker</a></p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

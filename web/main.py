@@ -3,10 +3,12 @@ from flask import (
     Flask,
     abort,
     jsonify,
+    make_response,
     redirect,
     render_template,
     request,
     send_from_directory,
+    url_for,
 )
 import hashlib
 import json
@@ -18,11 +20,31 @@ from urllib.request import Request, urlopen
 import os
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
-app.jinja_env.globals["stylesheet_version"] = hashlib.sha256(
-    (Path(app.root_path) / "static" / "iw.css").read_bytes()
-).hexdigest()[:12]
 
 _IS_PROD = os.getenv("GAE_ENV", "").startswith("standard")
+
+_asset_hashes: dict[str, str] = {}
+
+
+def _asset_hash(filename: str) -> str:
+    if _IS_PROD and filename in _asset_hashes:
+        return _asset_hashes[filename]
+    path = Path(app.root_path) / "static" / filename
+    try:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    except OSError:
+        digest = "0"
+    if _IS_PROD:
+        _asset_hashes[filename] = digest
+    return digest
+
+
+def static_url(filename: str) -> str:
+    return url_for("static", filename=filename, v=_asset_hash(filename))
+
+
+app.jinja_env.globals["static_url"] = static_url
+app.jinja_env.globals["stylesheet_version"] = _asset_hash("iw.css")
 
 _CSP = (
     "default-src 'none'; "
@@ -43,7 +65,30 @@ _RELEASE_DOWNLOAD = (
     "https://github.com/ZacWalk/imagewalker/releases/download/{tag}/{name}"
 )
 _PRODUCTS = ("3.0", "legacy")
-_releases_cache: tuple[Path, int, int, dict] | None = None
+_releases_cache: tuple[Path, int, int, dict, dict] | None = None
+
+_LEGACY_STATIC_FILES = frozenset(
+    {
+        "apple-touch-icon.png",
+        "bulb.png",
+        "favicon-96.png",
+        "favicon.svg",
+        "iw.css",
+        "title.png",
+    }
+)
+_LEGACY_HTML_REDIRECTS: dict[str, str] = {
+    "index.html": "/",
+    "default.html": "/",
+    "download.html": "/#downloads",
+    "downloads.html": "/#downloads",
+    "screenshots.html": "/#about",
+    "features.html": "/#compare",
+    "support.html": "/#about",
+    "contact.html": "/#about",
+    "legal.html": "/legal",
+    "privacy.html": "/legal",
+}
 
 _VERSION_RE = re.compile(r"^\d{1,2}\.\d{1,2}\.\d{1,3}(?:\.\d{1,4})?$")
 _OS_NAME_RE = re.compile(r"^[A-Za-z0-9 ._+-]{1,32}$")
@@ -126,7 +171,7 @@ def _redirect_to_canonical_host():
 
     Otherwise search engines crawl each host as a separate copy of the site.
     Paths with their own app.yaml handlers (/static, robots, sitemap) never reach this hook;
-    /health keeps answering on any host for uptime checks.
+    /health and App Engine /_ah/ lifecycle hooks keep answering on any host.
     """
     host = (request.host or "").split(":")[0].lower()
     if (
@@ -134,6 +179,7 @@ def _redirect_to_canonical_host():
         or host == _CANONICAL_HOST
         or host in _LOCAL_HOSTS
         or request.path == "/health"
+        or request.path.startswith("/_ah/")
     ):
         return None
     path = request.full_path if request.query_string else request.path
@@ -160,55 +206,93 @@ def _security_headers(response):
     return response
 
 
-def _releases():
+def _load_releases() -> tuple[dict, dict]:
     global _releases_cache
     try:
         stat = _RELEASES.stat()
     except OSError:
-        return {}
+        return {}, {}
     if (
         _releases_cache is not None
         and _releases_cache[0] == _RELEASES
         and _releases_cache[1] == stat.st_mtime_ns
         and _releases_cache[2] == stat.st_size
     ):
-        return _releases_cache[3]
+        return _releases_cache[3], _releases_cache[4]
     data = json.loads(_RELEASES.read_text(encoding="utf-8"))
-    _releases_cache = (_RELEASES, stat.st_mtime_ns, stat.st_size, data)
-    return data
+    downloads = _downloads(data)
+    _releases_cache = (_RELEASES, stat.st_mtime_ns, stat.st_size, data, downloads)
+    return data, downloads
+
+
+def _releases() -> dict:
+    return _load_releases()[0]
+
+
+def _cached_downloads() -> dict:
+    return _load_releases()[1]
 
 
 def _downloads(releases):
-    """Each published product with its available packages, linked through /download."""
-    downloads = []
+    """Each published product's available packages, keyed by product and linked through /download."""
+    downloads = {}
     for key in _PRODUCTS:
         release = releases.get(key)
         if not release:
             continue
-        product = {"key": key, "version": release["version"]}
+        product = {"version": release["version"]}
         for name, details in release.get("files", {}).items():
             kind = {".exe": "setup", ".zip": "zip", ".deb": "deb"}.get(
                 Path(name).suffix
             )
             if kind is None:
                 continue
+            # The 32-bit build's setup and ZIP end in -x86; the 64-bit build's
+            # keep the product's names, and a Legacy Collection setup carries both.
+            if Path(name).stem.endswith("-x86"):
+                kind += "_x86"
             product[kind] = {
                 "href": f"/download/{name}",
                 "megabytes": f"{details['bytes'] / 1_000_000:.1f}",
             }
         if any(kind in product for kind in ("setup", "zip", "deb")):
-            downloads.append(product)
+            downloads[key] = product
     return downloads
 
 
-@app.route("/")
+def _html_response(template: str, **context):
+    response = make_response(render_template(template, **context))
+    response.headers["Cache-Control"] = (
+        "public, max-age=300, stale-while-revalidate=86400"
+    )
+    response.add_etag()
+    return response.make_conditional(request)
+
+
+@app.get("/")
 def index():
-    return render_template("index.html", downloads=_downloads(_releases()))
+    downloads = _cached_downloads()
+    return _html_response(
+        "index.html", iw30=downloads.get("3.0"), legacy=downloads.get("legacy")
+    )
+
+
+@app.get("/legal")
+def legal():
+    """The legal notice, licence and privacy statement: what ImageWalker 3.0 sends."""
+    return _html_response("legal.html")
+
+
+@app.get("/legal/")
+def legal_slash():
+    return redirect("/legal", code=301)
 
 
 @app.get("/health")
 def health():
-    return "ok", 200
+    response = make_response("ok", 200)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/ver")
@@ -248,6 +332,7 @@ def ver():
         }
     )
     response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
 
     if report_future is not None:
         try:
@@ -260,8 +345,14 @@ def ver():
 
 @app.get("/imagewalker-3.0-setup.exe")
 def setup_30_download():
-    """Root-level setup redirect for ImageWalker 3.0's in-app updater."""
+    """Root-level setup redirect for ImageWalker 3.0's in-app updater on 64-bit Windows."""
     return download("imagewalker-3.0-setup.exe")
+
+
+@app.get("/imagewalker-3.0-setup-x86.exe")
+def setup_30_x86_download():
+    """Root-level setup redirect for ImageWalker 3.0's in-app updater on 32-bit Windows."""
+    return download("imagewalker-3.0-setup-x86.exe")
 
 
 @app.get("/download/<name>")
@@ -269,9 +360,12 @@ def download(name):
     """Send a stable imagewalker.com download link to the current GitHub release asset."""
     for release in _releases().values():
         if name in release["files"]:
-            return redirect(
+            response = redirect(
                 _RELEASE_DOWNLOAD.format(tag=release["tag"], name=name), code=302
             )
+            response.headers["Cache-Control"] = "no-cache"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+            return response
     abort(404)
 
 
@@ -285,44 +379,39 @@ def retired_collection(filename):
 
 
 @app.get("/about")
+@app.get("/about/")
 @app.get("/about.html")
 def about():
     return redirect("/#about", code=301)
 
 
-@app.route("/favicon.ico")
+@app.get("/favicon.ico")
 def favicon():
     return send_from_directory(
-        app.static_folder, "favicon.svg", mimetype="image/svg+xml"
+        app.static_folder, "favicon.ico", mimetype="image/x-icon"
     )
 
 
-@app.route("/robots.txt")
+@app.get("/robots.txt")
 def robots_txt():
     return send_from_directory(app.static_folder, "robots.txt", mimetype="text/plain")
 
 
-@app.route("/sitemap.xml")
+@app.get("/sitemap.xml")
 def sitemap_xml():
     return send_from_directory(
         app.static_folder, "sitemap.xml", mimetype="application/xml"
     )
 
 
-@app.route("/<path:filename>")
-def serve_static(filename):
-    """Serve static files from root URL for legacy compatibility."""
-    static_dir = os.path.join(app.root_path, "static")
-    candidate = os.path.realpath(os.path.join(static_dir, filename))
-    static_root = os.path.realpath(static_dir)
-    if os.path.commonpath([static_root, candidate]) == static_root and os.path.isfile(
-        candidate
-    ):
-        return send_from_directory(static_dir, filename)
-    if filename.endswith(".html"):
-        # Other pages of the old static site (index.html, download.html, ...)
-        # are all covered by the single home page now.
-        return redirect("/", code=301)
+@app.get("/<path:filename>")
+def legacy_redirect(filename):
+    """Redirect allowlisted legacy root assets and old HTML pages; 404 everything else."""
+    if filename in _LEGACY_STATIC_FILES:
+        return redirect(f"/static/{filename}", code=301)
+    target = _LEGACY_HTML_REDIRECTS.get(filename.lower())
+    if target is not None:
+        return redirect(target, code=301)
     abort(404)
 
 
@@ -333,7 +422,7 @@ def not_found(_error):
             "error.html",
             code="404",
             title="Page not found",
-            message="That page does not exist on the ImageWalker archive.",
+            message="That page does not exist on imagewalker.com.",
         ),
         404,
     )
